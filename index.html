@@ -3,477 +3,1376 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>COMING SOON — AFTER HOURS</title>
+  <title>Lietson's CS Portfolio</title>
+  <!-- Load Tailwind CSS for responsive layout & clean styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter & JetBrains Mono Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
   <style>
+    /* =========================================================================
+       ULTRA-DARK THEME: PITCH BLACK (#020204), MIDNIGHT PURPLE (#19112b / #581c87) & MUTED GOLD (#ca8a04 / #eab308)
+       ========================================================================= */
     :root {
-      --bg: #040406;
-      --surface: rgba(255, 255, 255, 0.035);
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #f5f5f7;
-      --muted: #8a8a98;
-      --accent-1: #ff2a85; /* Neon Rose */
-      --accent-2: #7928ca; /* Velvet Violet */
-      --accent-3: #f5d076; /* Champagne Gold */
+      --bg-pitch: #020204;
+      --card-dark: #08070d;
+      --border-purple: #19112b;
+      --midnight-purple: #581c87;
+      --muted-gold: #ca8a04;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      height: 100%;
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-pitch);
+      color: #e4e4e7;
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(88, 28, 135, 0.14), transparent 44%),
+        radial-gradient(circle at 82% 0%, rgba(202, 138, 4, 0.08), transparent 44%);
+      background-attachment: fixed;
       overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
     }
 
-    /* =========================================
-       DISCO AMBIENT LIGHTING & PRISM CANVAS
-       ========================================= */
-    #disco-canvas {
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Interactive Constellation Background Canvas */
+    #bg-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
+      pointer-events: none;
       z-index: 0;
-      pointer-events: none;
+      transition: opacity 0.4s ease;
     }
 
-    .spotlight-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background: radial-gradient(
-        650px circle at var(--mouse-x, 50%) var(--mouse-y, 35%),
-        rgba(255, 42, 133, 0.12),
-        rgba(121, 40, 202, 0.08) 40%,
-        transparent 75%
-      );
-      transition: background 0.1s ease;
-    }
-
-    /* Subtle film grain for luxury texture */
-    .noise {
-      position: fixed;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
-      opacity: 0.04;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-    }
-
-    /* =========================================
-       LAYOUT SHELL
-       ========================================= */
-    .wrapper {
-      position: relative;
-      z-index: 3;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 2rem clamp(1.5rem, 5vw, 4rem);
-      max-width: 1400px;
-      margin: 0 auto;
-    }
-
-    /* =========================================
-       HEADER / NAV
-       ========================================= */
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 1rem;
-    }
-
-    .brand {
-      font-family: 'Syne', sans-serif;
-      font-weight: 800;
-      font-size: 1.2rem;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      text-decoration: none;
-    }
-
-    .disco-orb {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: conic-gradient(from 0deg, #fff, var(--accent-3), var(--accent-1), var(--accent-2), #fff);
-      box-shadow: 0 0 14px rgba(255, 42, 133, 0.8), 0 0 28px rgba(245, 208, 118, 0.4);
-      animation: spinOrb 6s linear infinite;
-    }
-
-    @keyframes spinOrb {
-      to { transform: rotate(360deg); }
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.45rem 1rem;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(12px);
-      font-size: 0.72rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent-1);
-      box-shadow: 0 0 10px var(--accent-1);
-      animation: pulse 2s ease-in-out infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.8); }
-    }
-
-    /* =========================================
-       HERO SECTION (SWAP THIS SECTION LATER)
-       ========================================= */
-    main {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      margin: auto 0;
-      padding: 4rem 0;
-    }
-
-    .eyebrow {
-      font-size: 0.75rem;
-      letter-spacing: 0.35em;
-      text-transform: uppercase;
-      color: var(--accent-3);
-      margin-bottom: 1.5rem;
-      opacity: 0.9;
-    }
-
-    h1 {
-      font-family: 'Syne', sans-serif;
-      font-weight: 800;
-      font-size: clamp(2.8rem, 8.5vw, 7.2rem);
-      line-height: 0.95;
-      letter-spacing: -0.03em;
-      text-transform: uppercase;
-      max-width: 15ch;
-      margin-bottom: 1.75rem;
-      background: linear-gradient(
-        115deg,
-        #ffffff 15%,
-        #f5d076 38%,
-        #ff2a85 60%,
-        #b86bff 80%,
-        #ffffff 95%
-      );
-      background-size: 220% auto;
+    /* Gradient Title Styling */
+    .gradient-title {
+      background: linear-gradient(135deg, #f4f4f5 15%, #eab308 60%, #7e22ce 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: chromeShimmer 7s linear infinite;
+      filter: drop-shadow(0 0 22px rgba(88, 28, 135, 0.28));
     }
 
-    @keyframes chromeShimmer {
-      to { background-position: 220% center; }
+    /* Blinking Typewriter Cursor */
+    .cursor-blink {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      background-color: #ca8a04;
+      vertical-align: middle;
+      margin-left: 3px;
+      animation: blink 0.9s steps(2, start) infinite;
+    }
+    @keyframes blink {
+      to { visibility: hidden; }
     }
 
-    .subtitle {
-      font-size: clamp(1rem, 1.5vw, 1.15rem);
-      font-weight: 300;
-      line-height: 1.7;
-      color: var(--muted);
-      max-width: 48ch;
-      margin-bottom: 2.75rem;
+    /* Category Filter Buttons */
+    .filter-btn {
+      background-color: rgba(8, 7, 13, 0.95);
+      color: #a1a1aa;
+      border: 1px solid #19112b;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
     }
-
-    /* =========================================
-       VIP ACCESS FORM
-       ========================================= */
-    .notify-box {
-      width: 100%;
-      max-width: 460px;
-      position: relative;
-    }
-
-    .notify-form {
-      display: flex;
-      align-items: center;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 0.4rem;
-      backdrop-filter: blur(16px);
-      transition: border-color 0.3s ease, box-shadow 0.3s ease;
-    }
-
-    .notify-form:focus-within {
-      border-color: rgba(255, 42, 133, 0.65);
-      box-shadow: 0 0 35px rgba(255, 42, 133, 0.2), inset 0 0 12px rgba(255, 255, 255, 0.04);
-    }
-
-    .notify-form input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: #fff;
-      font-size: 0.92rem;
-      padding: 0.85rem 1.25rem;
-      font-family: inherit;
-    }
-
-    .notify-form input::placeholder {
-      color: #636370;
-    }
-
-    .notify-form button {
-      background: linear-gradient(135deg, #fff 0%, #f5d076 50%, #ff2a85 100%);
-      background-size: 200% auto;
-      color: #050507;
-      border: none;
-      border-radius: 999px;
-      padding: 0.85rem 1.65rem;
-      font-family: 'Syne', sans-serif;
-      font-weight: 700;
-      font-size: 0.78rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: transform 0.2s ease, background-position 0.4s ease, box-shadow 0.3s ease;
-    }
-
-    .notify-form button:hover {
-      background-position: right center;
+    .filter-btn:hover {
+      color: #eab308;
+      border-color: #581c87;
+      background-color: #0e0b16;
       transform: translateY(-1px);
-      box-shadow: 0 6px 24px rgba(255, 42, 133, 0.45);
+    }
+    .filter-btn.active {
+      background: linear-gradient(135deg, #3b0764 0%, #581c87 55%, #854d0e 100%);
+      color: #fef08a;
+      border-color: #ca8a04;
+      font-weight: 700;
+      box-shadow: 0 4px 18px rgba(88, 28, 135, 0.35);
+    }
+    .filter-btn.active .count-pill {
+      background-color: rgba(2, 2, 4, 0.65);
+      color: #fde047;
     }
 
-    .form-feedback {
-      margin-top: 1rem;
-      font-size: 0.82rem;
-      letter-spacing: 0.06em;
-      color: var(--accent-3);
-      min-height: 1.2em;
+    /* Project Cards with 3D Tilt, Drag-and-Drop & Cursor Spotlight */
+    .project-card {
+      position: relative;
+      background-color: rgba(8, 7, 13, 0.96);
+      border: 1px solid #19112b;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(10px);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.2s ease;
+      overflow: hidden;
+    }
+    .project-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        320px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(88, 28, 135, 0.20),
+        rgba(202, 138, 4, 0.11) 45%,
+        transparent 75%
+      );
       opacity: 0;
-      transform: translateY(4px);
-      transition: all 0.3s ease;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
     }
-
-    .form-feedback.visible {
+    .project-card:hover::before {
       opacity: 1;
-      transform: translateY(0);
+    }
+    .project-card:hover {
+      border-color: #ca8a04;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.95), 0 0 22px rgba(88, 28, 135, 0.25);
+    }
+    .project-card.featured-card {
+      border-color: rgba(202, 138, 4, 0.55);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(234, 179, 8, 0.18);
     }
 
-    /* =========================================
-       FOOTER
-       ========================================= */
-    footer {
+    /* Drag and Drop visual states */
+    .project-card.dragging {
+      opacity: 0.45;
+      border-style: dashed;
+      border-color: #eab308;
+      transform: scale(0.98) !important;
+    }
+    .project-card.drag-over {
+      border-color: #eab308 !important;
+      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.45), 0 16px 36px rgba(0, 0, 0, 0.95) !important;
+    }
+    .drag-handle {
+      cursor: grab;
+      touch-action: none;
+    }
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+
+    /* List View Layout */
+    #projects-grid.list-view {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    #projects-grid.list-view .project-card {
+      flex-direction: row;
       align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
       gap: 1rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
-      font-size: 0.78rem;
-      color: var(--muted);
-      letter-spacing: 0.08em;
     }
-
-    .socials {
-      display: flex;
-      gap: 1.75rem;
-    }
-
-    .socials a {
-      color: var(--muted);
-      text-decoration: none;
-      text-transform: uppercase;
-      font-size: 0.72rem;
-      letter-spacing: 0.16em;
-      transition: color 0.25s ease, text-shadow 0.25s ease;
-    }
-
-    .socials a:hover {
-      color: #fff;
-      text-shadow: 0 0 12px rgba(255, 42, 133, 0.8);
-    }
-
-    @media (max-width: 600px) {
-      .notify-form {
+    @media (max-width: 768px) {
+      #projects-grid.list-view .project-card {
         flex-direction: column;
-        border-radius: 20px;
-        padding: 0.5rem;
-        gap: 0.4rem;
+        align-items: stretch;
       }
-      .notify-form input,
-      .notify-form button {
-        width: 100%;
-        text-align: center;
-      }
-      footer {
-        flex-direction: column;
-        text-align: center;
-      }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #020204;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #19112b;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #581c87;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease forwards;
     }
   </style>
 </head>
-<body>
 
-  <!-- Disco Mirror Reflections & Ambient Spotlight -->
-  <canvas id="disco-canvas"></canvas>
-  <div class="spotlight-overlay" id="spotlight"></div>
-  <div class="noise"></div>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-purple-900 selection:text-yellow-200">
 
-  <div class="wrapper">
-    <!-- TOP BAR -->
-    <header>
-      <a href="#" class="brand">
-        <span class="disco-orb"></span>
-        <span>YOUR BRAND</span>
-      </a>
-      <div class="status-pill">
-        <span class="status-dot"></span>
-        <span>Private Preview</span>
-      </div>
-    </header>
+  <!-- Interactive Particle Constellation Background -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
 
-    <!-- MAIN LANDING CONTENT (Replace or expand here when your full site is ready) -->
-    <main id="site-content">
-      <p class="eyebrow">After Hours &bull; 2026</p>
-      <h1>Something Electric Is Coming.</h1>
-      <p class="subtitle">
-        Curated nightlife, bold design, and unforgettable experiences—currently behind closed doors. Get on the list before the lights come on.
-      </p>
+  <!-- Top Utility Bar -->
+  <div class="relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
+    <div class="font-mono-code flex items-center gap-2">
+      <span class="inline-block w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></span>
+      <span>~/lietson/portfolio</span>
+      <span class="hidden sm:inline text-zinc-600">|</span>
+      <span id="total-runs-badge" class="hidden sm:inline text-zinc-500">0 total runs</span>
+    </div>
 
-      <div class="notify-box">
-        <form class="notify-form" id="notifyForm">
-          <input
-            type="email"
-            id="emailInput"
-            placeholder="Enter your email for VIP access..."
-            required
-            autocomplete="email"
-          />
-          <button type="submit">Get Access</button>
-        </form>
-        <p class="form-feedback" id="formFeedback"></p>
-      </div>
-    </main>
+    <div class="flex items-center gap-2">
+      <!-- Command Palette Button -->
+      <button onclick="openCommandPalette()"
+              class="px-3 py-1.5 rounded-lg bg-[#08070d]/95 border border-[#19112b] hover:border-yellow-500/70 text-zinc-300 hover:text-yellow-300 transition cursor-pointer inline-flex items-center gap-1.5"
+              title="Open Command Palette (Ctrl+K or Cmd+K)">
+        <span class="font-mono-code text-[11px] text-yellow-500">⌘K</span>
+        <span>Command</span>
+      </button>
 
-    <!-- FOOTER -->
-    <footer>
-      <span>&copy; 2026 YOUR BRAND. ALL RIGHTS RESERVED.</span>
-      <nav class="socials" aria-label="Social Links">
-        <a href="#">Instagram</a>
-        <a href="#">TikTok</a>
-        <a href="#">Contact</a>
-      </nav>
-    </footer>
+      <!-- FX Toggle -->
+      <button id="fx-toggle-btn" onclick="toggleBackgroundFX()"
+              class="px-3 py-1.5 rounded-lg bg-[#08070d]/95 border border-[#19112b] hover:border-yellow-500/70 text-zinc-300 hover:text-yellow-300 transition cursor-pointer">
+        ✨ FX: ON
+      </button>
+    </div>
   </div>
 
+  <!-- =========================================================================
+       MAIN CONTAINER
+       ========================================================================= -->
+  <main class="relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 flex-grow">
+
+    <!-- Header Section -->
+    <header class="text-center max-w-2xl mx-auto mb-9">
+      <span class="inline-flex items-center gap-1.5 mb-3 px-3.5 py-1 rounded-full text-xs font-semibold tracking-wider uppercase bg-purple-950/60 text-yellow-400 border border-purple-800/50">
+        <span>⚡</span> Computer Science &amp; Code
+      </span>
+      <h1 class="gradient-title text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight mb-4">
+        Lietson's CS Portfolio
+      </h1>
+      <p class="text-zinc-400 text-base sm:text-lg leading-relaxed min-h-[1.75rem]">
+        <span id="typewriter-text">Building simulations, websites &amp; games.</span><span class="cursor-blink" aria-hidden="true"></span>
+      </p>
+    </header>
+
+    <!-- Primary Action & Search/View/Sort Controls -->
+    <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 mb-7">
+      <div class="flex items-center gap-2">
+        <button onclick="openAddModal()"
+                class="flex-1 md:flex-initial px-5 py-2.5 rounded-xl text-sm font-bold text-yellow-100 bg-gradient-to-r from-purple-950 via-purple-800 to-yellow-700 hover:from-purple-900 hover:to-yellow-600 border border-yellow-500/35 shadow-lg shadow-purple-950/50 inline-flex items-center justify-center gap-2 transition transform hover:-translate-y-0.5 cursor-pointer">
+          <svg class="w-4 h-4 text-yellow-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>+ Add Site / Project</span>
+        </button>
+      </div>
+
+      <!-- Search, View Mode & Sort Bar -->
+      <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+        <div class="relative flex-grow sm:w-56">
+          <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+          </svg>
+          <input type="text" id="search-input" oninput="handleSearch(this.value)"
+                 placeholder="Search projects... (/)"
+                 class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#08070d] border border-[#19112b] focus:border-yellow-500 focus:outline-none text-xs sm:text-sm text-zinc-200 placeholder-zinc-600" />
+        </div>
+
+        <!-- Grid / List View Toggle -->
+        <div class="inline-flex rounded-xl bg-[#08070d] border border-[#19112b] p-0.5" role="group" aria-label="Layout View">
+          <button id="view-grid-btn" onclick="setViewMode('grid')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer bg-purple-950/80 text-yellow-300 border border-purple-700/50"
+                  title="Grid View">
+            ⊞ Grid
+          </button>
+          <button id="view-list-btn" onclick="setViewMode('list')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer text-zinc-400 hover:text-yellow-300"
+                  title="Compact List View">
+            ☰ List
+          </button>
+        </div>
+
+        <!-- Sort Select -->
+        <select id="sort-select" onchange="handleSort(this.value)" aria-label="Sort projects"
+                class="px-3 py-2 rounded-xl bg-[#08070d] border border-[#19112b] focus:border-yellow-500 focus:outline-none text-xs sm:text-sm text-zinc-300 cursor-pointer">
+          <option value="custom">Custom Order</option>
+          <option value="newest">Newest First</option>
+          <option value="runs">Most Launched</option>
+          <option value="az">A → Z</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Category Filter Buttons with Live Counters -->
+    <nav aria-label="Project Categories" class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mb-8">
+      <button onclick="filterProjects('all', this)" data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-sm font-medium inline-flex items-center gap-2 cursor-pointer">
+        <span>All</span>
+        <span class="count-pill px-2 py-0.5 rounded-full text-xs bg-[#120d1d] text-zinc-300" id="count-all">1</span>
+      </button>
+      <button onclick="filterProjects('sims', this)" data-filter="sims" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium inline-flex items-center gap-2 cursor-pointer">
+        <span>🧪 Sims</span>
+        <span class="count-pill px-2 py-0.5 rounded-full text-xs bg-[#120d1d] text-zinc-300" id="count-sims">1</span>
+      </button>
+      <button onclick="filterProjects('sites', this)" data-filter="sites" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium inline-flex items-center gap-2 cursor-pointer">
+        <span>🌐 Sites</span>
+        <span class="count-pill px-2 py-0.5 rounded-full text-xs bg-[#120d1d] text-zinc-300" id="count-sites">0</span>
+      </button>
+      <button onclick="filterProjects('games', this)" data-filter="games" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium inline-flex items-center gap-2 cursor-pointer">
+        <span>🎮 Games</span>
+        <span class="count-pill px-2 py-0.5 rounded-full text-xs bg-[#120d1d] text-zinc-300" id="count-games">0</span>
+      </button>
+      <button onclick="filterProjects('other', this)" data-filter="other" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium inline-flex items-center gap-2 cursor-pointer">
+        <span>⚡ Other</span>
+        <span class="count-pill px-2 py-0.5 rounded-full text-xs bg-[#120d1d] text-zinc-300" id="count-other">0</span>
+      </button>
+    </nav>
+
+    <!-- Drag-and-Drop Tip Banner (when in Custom Order) -->
+    <div id="drag-hint" class="text-center mb-5 text-[11px] text-zinc-500 font-mono-code">
+      Tip: Drag cards by <span class="text-zinc-400">⋮⋮</span> to reorder &bull; Star <span class="text-yellow-500">★</span> to pin &bull; Press <span class="text-yellow-500">⌘K</span> for quick commands
+    </div>
+
+    <!-- =======================================================================
+         PROJECTS GRID / LIST (Rendered dynamically from state + built-in sim1.html)
+         ======================================================================= -->
+    <section id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" aria-live="polite"></section>
+
+    <!-- Empty Category / Search State -->
+    <div id="empty-state" class="hidden text-center py-12 px-4 rounded-2xl bg-[#08070d]/90 border border-dashed border-[#19112b] max-w-md mx-auto mt-4">
+      <p class="text-2xl mb-2">🛸</p>
+      <h3 class="text-lg font-bold text-white mb-1">No matching projects found</h3>
+      <p class="text-zinc-400 text-sm mb-4">Try clearing your search or add a new project to this category.</p>
+      <button onclick="openAddModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-yellow-100 bg-gradient-to-r from-purple-900 to-yellow-700 hover:from-purple-800 hover:to-yellow-600 border border-yellow-500/30 transition cursor-pointer">
+        + Add Project
+      </button>
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       MODAL 1: ADD / EDIT SITE OR PROJECT + EXPORT HTML & JSON BACKUP
+       ========================================================================= -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-[#08070d] border border-purple-900/60 shadow-2xl p-6 relative fade-in max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="modal-heading" class="text-xl font-bold text-white flex items-center gap-2">
+          <span>🚀</span> Add Site or Project
+        </h2>
+        <button onclick="closeAddModal()" class="text-zinc-400 hover:text-yellow-400 p-1 rounded-lg cursor-pointer" aria-label="Close modal">
+          ✕
+        </button>
+      </div>
+
+      <form id="add-project-form" onsubmit="handleSaveProject(event)" class="space-y-4">
+        <input type="hidden" id="edit-proj-id" value="" />
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Project Title</label>
+          <input type="text" id="proj-title" required placeholder="e.g., Gravity Particle Sandbox"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-[#020204] border border-[#19112b] focus:border-yellow-500 focus:outline-none text-sm text-white placeholder-zinc-600" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Category</label>
+            <select id="proj-category"
+                    class="w-full px-3 py-2.5 rounded-xl bg-[#020204] border border-[#19112b] focus:border-yellow-500 focus:outline-none text-sm text-white">
+              <option value="sites" selected>🌐 Sites</option>
+              <option value="sims">🧪 Sims</option>
+              <option value="games">🎮 Games</option>
+              <option value="other">⚡ Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Status</label>
+            <select id="proj-status"
+                    class="w-full px-3 py-2.5 rounded-xl bg-[#020204] border border-[#19112b] focus:border-yellow-500 focus:outline-none text-sm text-white">
+              <option value="Live" selected>🟢 Live</option>
+              <option value="In Progress">🟡 In Progress</option>
+              <option value="Beta">🟣 Beta</option>
+              <option value="Prototype">⚪ Prototype</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">File Path or URL</label>
+            <input type="text" id="proj-url" required placeholder="site1.html or https://..."
+                   class="w-full px-3 py-2.5 rounded-xl bg-[#020204] border border-[#19112b] focus:border-yellow-500 focus:outline-none text-sm text-white placeholder-zinc-600" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Short Description</label>
+          <textarea id="proj-desc" rows="2" required placeholder="What does this project do?"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#020204] border border-[#19112b] focus:border-yellow-500 focus:outline-none text-sm text-white placeholder-zinc-600"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Tech Tags <span class="text-zinc-600 normal-case font-normal">(comma separated)</span></label>
+          <input type="text" id="proj-tags" placeholder="e.g., HTML5, Canvas, JavaScript, Physics"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-[#020204] border border-[#19112b] focus:border-yellow-500 focus:outline-none text-sm text-white placeholder-zinc-600" />
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <input type="checkbox" id="proj-featured" class="w-4 h-4 rounded accent-yellow-500 cursor-pointer" />
+          <label for="proj-featured" class="text-xs text-zinc-300 cursor-pointer select-none">★ Pin / Feature this project at the top</label>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row gap-2">
+          <button type="submit" id="save-btn-label"
+                  class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold text-yellow-100 bg-gradient-to-r from-purple-950 via-purple-800 to-yellow-700 hover:from-purple-900 hover:to-yellow-600 border border-yellow-500/35 shadow-md transition cursor-pointer">
+            Save Project
+          </button>
+          <button type="button" onclick="exportStandaloneHTML()"
+                  class="py-2.5 px-3.5 rounded-xl text-xs font-semibold text-yellow-400 bg-[#020204] hover:bg-purple-950/60 border border-purple-800/50 transition cursor-pointer"
+                  title="Copy full standalone HTML file with all current cards baked in">
+            📋 Export HTML
+          </button>
+        </div>
+
+        <!-- JSON Backup & Restore Row -->
+        <div class="pt-3 border-t border-[#19112b] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-zinc-500">Data Backup:</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="downloadJSONBackup()"
+                    class="px-2.5 py-1.5 rounded-lg bg-[#020204] hover:bg-purple-950/50 text-zinc-300 hover:text-yellow-300 border border-[#19112b] transition cursor-pointer">
+              ⬇ Download .JSON
+            </button>
+            <label class="px-2.5 py-1.5 rounded-lg bg-[#020204] hover:bg-purple-950/50 text-zinc-300 hover:text-yellow-300 border border-[#19112b] transition cursor-pointer">
+              ⬆ Import .JSON
+              <input type="file" id="json-import-input" accept=".json,application/json" onchange="importJSONBackup(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <p id="export-status" class="text-xs text-center text-yellow-400 hidden"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: QUICK LIVE IFRAME PREVIEW
+       ========================================================================= -->
+  <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-md">
+    <div class="w-full max-w-5xl h-[85vh] rounded-2xl bg-[#08070d] border border-purple-900/70 shadow-2xl flex flex-col overflow-hidden fade-in">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#19112b] bg-[#040307]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-yellow-500"></span>
+          <h3 id="preview-title" class="text-sm font-bold text-white truncate">Project Preview</h3>
+          <span id="preview-url-label" class="font-mono-code text-xs text-zinc-500 truncate hidden sm:inline"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="preview-newtab-link" href="#" target="_blank" rel="noopener noreferrer"
+             class="px-3 py-1.5 rounded-lg text-xs font-semibold text-yellow-200 bg-purple-950/80 hover:bg-purple-900 border border-yellow-500/30 transition inline-flex items-center gap-1.5">
+            <span>Open in New Tab</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+          <button onclick="closePreviewModal()" class="px-2.5 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-white bg-[#120d1d] cursor-pointer" aria-label="Close preview">
+            ✕
+          </button>
+        </div>
+      </div>
+      <div class="relative flex-grow bg-[#020204]">
+        <iframe id="preview-iframe" src="about:blank" class="w-full h-full border-0" title="Live Project Preview"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 3: INTERACTIVE COMMAND PALETTE (Ctrl+K / Cmd+K)
+       ========================================================================= -->
+  <div id="cmd-modal" class="fixed inset-0 z-50 hidden items-start justify-center pt-16 sm:pt-24 p-4 bg-black/85 backdrop-blur-sm">
+    <div class="w-full max-w-xl rounded-2xl bg-[#08070d] border border-purple-800/70 shadow-2xl overflow-hidden fade-in">
+      <div class="flex items-center px-4 py-3 border-b border-[#19112b] bg-[#040307]">
+        <span class="font-mono-code text-xs text-yellow-500 mr-3">⌘K</span>
+        <input type="text" id="cmd-input" oninput="renderCommandList(this.value)"
+               placeholder="Type a command or search projects..."
+               class="w-full bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none" />
+        <button onclick="closeCommandPalette()" class="text-xs text-zinc-500 hover:text-zinc-300 font-mono-code px-1.5 py-0.5 rounded bg-[#120d1d] cursor-pointer">
+          ESC
+        </button>
+      </div>
+      <div id="cmd-list" class="max-h-80 overflow-y-auto divide-y divide-[#19112b]/60"></div>
+    </div>
+  </div>
+
+  <!-- Simple Footer -->
+  <footer class="relative z-10 text-center py-7 px-4 text-xs text-zinc-500 border-t border-[#19112b]">
+    <p>&copy; <span id="year"></span> Lietson's CS Portfolio &bull; Built with code &amp; curiosity</p>
+  </footer>
+
+  <!-- =========================================================================
+       JAVASCRIPT: STATE, DRAG-AND-DROP, COMMAND PALETTE, PREVIEW & PARTICLE FX
+       ========================================================================= -->
   <script>
-    // 1. Mouse-tracking velvet disco spotlight
-    const spotlight = document.getElementById('spotlight');
-    window.addEventListener('mousemove', (e) => {
-      spotlight.style.setProperty('--mouse-x', `${e.clientX}px`);
-      spotlight.style.setProperty('--mouse-y', `${e.clientY}px`);
-    });
+    document.getElementById('year').textContent = new Date().getFullYear();
 
-    // 2. Subtle floating disco-ball light motes on pure black canvas
-    const canvas = document.getElementById('disco-canvas');
-    const ctx = canvas.getContext('2d');
-    let width, height, motes;
+    const STORAGE_KEY = 'lietson_cs_portfolio_v4';
+    const LEGACY_KEYS = ['lietson_cs_portfolio_v3', 'lietson_cs_portfolio_v2', 'lietson_cs_portfolio_v1'];
+    const VIEW_KEY = 'lietson_cs_portfolio_view_v1';
 
-    const palette = [
-      'rgba(255, 255, 255,',
-      'rgba(245, 208, 118,',
-      'rgba(255, 42, 133,',
-      'rgba(168, 85, 247,'
+    // Default initial projects: Deadstar, Simulation 2, and First Simulation
+    const DEFAULT_PROJECTS = [
+      {
+        id: 'builtin-deadstar',
+        title: 'Deadstar',
+        category: 'games',
+        status: 'Live',
+        url: 'https://lietson500.github.io/portfolio/game1.html',
+        description: 'Fly through space and take out the invaders',
+        tags: ['Game', 'Space', 'Shooter'],
+        featured: false,
+        runs: 0,
+        createdAt: 1700000003000
+      },
+      {
+        id: 'builtin-sim2',
+        title: 'Simulation 2',
+        category: 'sims',
+        status: 'Live',
+        url: 'https://lietson500.github.io/portfolio/sim2.html',
+        description: 'Interactive computer science simulation exploring dynamic systems and emergent behavior.',
+        tags: ['Simulation', 'Physics', 'Canvas'],
+        featured: false,
+        runs: 0,
+        createdAt: 1700000002000
+      },
+      {
+        id: 'builtin-sim1',
+        title: 'First Simulation',
+        category: 'sims',
+        status: 'Live',
+        url: 'sim1.html',
+        description: 'My foundational interactive computer science simulation exploring dynamic systems, logic, and real-time rendering.',
+        tags: ['HTML5', 'Simulation', 'JavaScript'],
+        featured: false,
+        runs: 0,
+        createdAt: 1700000001000
+      }
     ];
 
-    function initCanvas() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-      const count = Math.min(75, Math.floor((width * height) / 18000));
+    let projects = [];
+    let currentFilter = 'all';
+    let searchQuery = '';
+    let sortMode = 'custom';
+    let viewMode = localStorage.getItem(VIEW_KEY) || 'grid';
+    let draggedProjectId = null;
 
-      motes = Array.from({ length: count }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        size: Math.random() * 2.4 + 0.8,
-        vx: (Math.random() - 0.5) * 0.35,
-        vy: (Math.random() - 0.5) * 0.35,
-        phase: Math.random() * Math.PI * 2,
-        speed: Math.random() * 0.03 + 0.01,
-        color: palette[Math.floor(Math.random() * palette.length)]
+    const CATEGORY_META = {
+      sims:  { label: '🧪 Sims',  badgeClass: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/30', btnText: 'Launch Sim' },
+      sites: { label: '🌐 Sites', badgeClass: 'bg-purple-900/35 text-purple-300 border-purple-700/45', btnText: 'Visit Site' },
+      games: { label: '🎮 Games', badgeClass: 'bg-amber-500/10 text-amber-300 border-amber-500/30',    btnText: 'Play Game' },
+      other: { label: '⚡ Other', badgeClass: 'bg-fuchsia-950/50 text-fuchsia-300 border-fuchsia-800/45', btnText: 'Open Project' }
+    };
+
+    const STATUS_META = {
+      'Live':        'bg-emerald-950/60 text-emerald-300 border-emerald-700/40',
+      'In Progress': 'bg-yellow-950/60 text-yellow-300 border-yellow-700/40',
+      'Beta':        'bg-purple-950/70 text-purple-300 border-purple-700/40',
+      'Prototype':   'bg-zinc-900 text-zinc-400 border-zinc-700/50'
+    };
+
+    /* -------------------------------------------------------------------------
+       1. INITIALIZE, MIGRATE & PERSISTENCE
+       ------------------------------------------------------------------------- */
+    function loadProjects() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            projects = parsed;
+            return;
+          }
+        }
+
+        // Start cleanly with the 3 default cards, preserving any custom user-added projects from older storage
+        const baseDefaults = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+        const defaultIds = new Set(baseDefaults.map(p => p.id));
+        const customProjects = [];
+
+        for (const oldKey of LEGACY_KEYS) {
+          const oldRaw = localStorage.getItem(oldKey);
+          if (oldRaw) {
+            const oldParsed = JSON.parse(oldRaw);
+            if (Array.isArray(oldParsed)) {
+              oldParsed.forEach(item => {
+                if (item && item.id && !defaultIds.has(item.id) && !customProjects.some(c => c.id === item.id)) {
+                  customProjects.push(item);
+                }
+              });
+            }
+            break;
+          }
+        }
+
+        projects = [...baseDefaults, ...customProjects];
+        saveProjects();
+        return;
+      } catch (e) {
+        console.warn('Could not read localStorage:', e);
+      }
+      projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+      saveProjects();
+    }
+
+    function saveProjects() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+      } catch (e) {
+        console.warn('Could not save to localStorage:', e);
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       2. RENDER PROJECTS GRID / LIST
+       ------------------------------------------------------------------------- */
+    function renderPortfolio() {
+      const grid = document.getElementById('projects-grid');
+      const emptyState = document.getElementById('empty-state');
+      const dragHint = document.getElementById('drag-hint');
+
+      // Update view mode classes
+      if (viewMode === 'list') {
+        grid.className = 'list-view';
+      } else {
+        grid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6';
+      }
+
+      // Show drag tip only in custom order
+      if (dragHint) {
+        dragHint.style.display = sortMode === 'custom' ? 'block' : 'none';
+      }
+
+      // Update category counts & total runs
+      const counts = { all: projects.length, sims: 0, sites: 0, games: 0, other: 0 };
+      let totalRuns = 0;
+      projects.forEach(p => {
+        if (counts[p.category] !== undefined) counts[p.category]++;
+        totalRuns += (p.runs || 0);
+      });
+      Object.keys(counts).forEach(key => {
+        const el = document.getElementById(`count-${key}`);
+        if (el) el.textContent = counts[key];
+      });
+      const runsBadge = document.getElementById('total-runs-badge');
+      if (runsBadge) {
+        runsBadge.textContent = `${totalRuns} total run${totalRuns === 1 ? '' : 's'}`;
+      }
+
+      // Filter by category and search query
+      let filtered = projects.filter(p => {
+        const matchesCat = currentFilter === 'all' || p.category === currentFilter;
+        const q = searchQuery.trim().toLowerCase();
+        if (!q) return matchesCat;
+        const haystack = `${p.title} ${p.description} ${p.url} ${p.status || ''} ${(p.tags || []).join(' ')}`.toLowerCase();
+        return matchesCat && haystack.includes(q);
+      });
+
+      // Sort items
+      filtered = [...filtered].sort((a, b) => {
+        if (sortMode === 'custom') {
+          // Featured items float to top within custom order
+          if (a.featured && !b.featured) return -1;
+          if (!a.featured && b.featured) return 1;
+          return 0;
+        }
+        if (sortMode === 'newest') return (b.createdAt || 0) - (a.createdAt || 0);
+        if (sortMode === 'runs') return (b.runs || 0) - (a.runs || 0);
+        if (sortMode === 'az') return a.title.localeCompare(b.title);
+        return 0;
+      });
+
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      const now = Date.now();
+      const sevenDays = 7 * 24 * 60 * 60 * 1000;
+      const builtInIds = new Set(['builtin-deadstar', 'builtin-sim2', 'builtin-sim1']);
+
+      filtered.forEach(project => {
+        const meta = CATEGORY_META[project.category] || CATEGORY_META.other;
+        const statusLabel = project.status || 'Live';
+        const statusClass = STATUS_META[statusLabel] || STATUS_META['Live'];
+        const isNew = !builtInIds.has(project.id) && project.createdAt && (now - project.createdAt < sevenDays);
+        const runs = project.runs || 0;
+
+        const card = document.createElement('article');
+        card.className = `project-card rounded-2xl p-6 flex flex-col justify-between fade-in ${project.featured ? 'featured-card' : ''}`;
+        card.setAttribute('data-id', project.id);
+
+        // Enable drag-and-drop when in custom sort mode
+        if (sortMode === 'custom') {
+          card.setAttribute('draggable', 'true');
+          attachDragEvents(card, project.id);
+        }
+
+        const tagsHTML = (project.tags && project.tags.length > 0)
+          ? `<div class="flex flex-wrap gap-1.5 ${viewMode === 'list' ? 'mt-2' : 'mb-5'}">
+              ${project.tags.map(t => `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono-code bg-[#040307] text-zinc-400 border border-[#19112b]">${escapeHTML(t)}</span>`).join('')}
+            </div>`
+          : '';
+
+        if (viewMode === 'list') {
+          // COMPACT LIST VIEW
+          card.innerHTML = `
+            <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+              ${sortMode === 'custom' ? `<span class="drag-handle text-zinc-600 hover:text-yellow-400 select-none text-sm pt-0.5 sm:pt-0" title="Drag to reorder">⋮⋮</span>` : ''}
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider border ${meta.badgeClass}">
+                    ${meta.label}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-medium border ${statusClass}">
+                    ${escapeHTML(statusLabel)}
+                  </span>
+                  ${isNew ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-yellow-500 text-black">NEW</span>` : ''}
+                  <h2 class="text-base font-bold text-white truncate">${escapeHTML(project.title)}</h2>
+                  <span class="font-mono-code text-[11px] text-zinc-500 hidden md:inline">${escapeHTML(project.url)}</span>
+                </div>
+                <p class="text-zinc-400 text-xs sm:text-sm line-clamp-1">${escapeHTML(project.description)}</p>
+                ${tagsHTML}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-[#19112b]">
+              <span class="font-mono-code text-[11px] text-zinc-500 mr-1" title="Local launch count">▶ ${runs}</span>
+              <button onclick="toggleFeatured('${project.id}')" class="p-1.5 rounded-lg text-xs transition cursor-pointer ${project.featured ? 'text-yellow-400' : 'text-zinc-600 hover:text-yellow-400'}" title="${project.featured ? 'Unpin' : 'Pin to top'}">
+                ${project.featured ? '★' : '☆'}
+              </button>
+              <button onclick="openEditModal('${project.id}')" class="p-1.5 rounded-lg text-xs text-zinc-500 hover:text-yellow-300 transition cursor-pointer" title="Edit project">
+                ✎
+              </button>
+              <button onclick="deleteProject('${project.id}')" class="p-1.5 rounded-lg text-xs text-zinc-500 hover:text-red-400 transition cursor-pointer" title="Delete project">
+                ✕
+              </button>
+              <button onclick="openPreviewModal('${project.id}')" class="px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:text-yellow-300 bg-[#040307] hover:bg-purple-950/60 border border-[#19112b] transition cursor-pointer" title="Quick Preview">
+                👁️
+              </button>
+              <a href="${escapeHTML(project.url)}" target="_blank" rel="noopener noreferrer" onclick="incrementRunCount('${project.id}')"
+                 class="px-4 py-2 rounded-xl text-xs font-bold text-yellow-100 inline-flex items-center gap-1.5 bg-gradient-to-r from-purple-950 via-purple-800 to-yellow-700 hover:from-purple-900 hover:to-yellow-600 border border-yellow-500/30 transition-all">
+                <span>${meta.btnText}</span>
+                <svg class="w-3.5 h-3.5 text-yellow-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+          `;
+        } else {
+          // 3-COLUMN CARD GRID VIEW
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${sortMode === 'custom' ? `<span class="drag-handle text-zinc-600 hover:text-yellow-400 select-none text-sm pr-0.5" title="Drag to reorder">⋮⋮</span>` : ''}
+                  <span class="px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border ${meta.badgeClass}">
+                    ${meta.label}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-medium border ${statusClass}">
+                    ${escapeHTML(statusLabel)}
+                  </span>
+                  ${isNew ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-yellow-500 text-black">NEW</span>` : ''}
+                </div>
+
+                <!-- Card Quick Actions: Pin, Edit, Delete -->
+                <div class="flex items-center gap-0.5">
+                  <button onclick="toggleFeatured('${project.id}')"
+                          class="p-1.5 rounded-lg text-xs transition cursor-pointer ${project.featured ? 'text-yellow-400' : 'text-zinc-600 hover:text-yellow-400'}"
+                          title="${project.featured ? 'Unpin project' : 'Pin project to top'}">
+                    ${project.featured ? '★' : '☆'}
+                  </button>
+                  <button onclick="openEditModal('${project.id}')"
+                          class="p-1.5 rounded-lg text-xs text-zinc-500 hover:text-yellow-300 transition cursor-pointer"
+                          title="Edit project">
+                    ✎
+                  </button>
+                  <button onclick="deleteProject('${project.id}')"
+                          class="p-1.5 rounded-lg text-xs text-zinc-500 hover:text-red-400 transition cursor-pointer"
+                          title="Delete project">
+                    ✕
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <h2 class="text-xl font-bold text-white leading-snug">${escapeHTML(project.title)}</h2>
+              </div>
+
+              <div class="flex items-center justify-between text-[11px] font-mono-code text-zinc-500 mb-3">
+                <span class="truncate max-w-[70%]">${escapeHTML(project.url)}</span>
+                <span title="Local launch count">▶ ${runs} run${runs === 1 ? '' : 's'}</span>
+              </div>
+
+              <p class="text-zinc-400 text-sm leading-relaxed mb-4">
+                ${escapeHTML(project.description)}
+              </p>
+
+              ${tagsHTML}
+            </div>
+
+            <div class="flex items-center gap-2 pt-2">
+              <button onclick="openPreviewModal('${project.id}')"
+                      class="py-2.5 px-3 rounded-xl text-xs font-semibold text-zinc-300 hover:text-yellow-300 bg-[#040307] hover:bg-purple-950/60 border border-[#19112b] hover:border-purple-700/60 transition cursor-pointer"
+                      title="Quick Live Preview">
+                👁️ Preview
+              </button>
+              <a href="${escapeHTML(project.url)}" target="_blank" rel="noopener noreferrer" onclick="incrementRunCount('${project.id}')"
+                 class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold text-yellow-100 text-center inline-flex items-center justify-center gap-2 bg-gradient-to-r from-purple-950 via-purple-800 to-yellow-700 hover:from-purple-900 hover:to-yellow-600 border border-yellow-500/30 shadow-md shadow-purple-950/40 transition-all">
+                <span>${meta.btnText}</span>
+                <svg class="w-4 h-4 text-yellow-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+          `;
+        }
+
+        attachCardTilt(card);
+        grid.appendChild(card);
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       3. DRAG-AND-DROP REORDERING
+       ------------------------------------------------------------------------- */
+    function attachDragEvents(card, projectId) {
+      card.addEventListener('dragstart', (e) => {
+        draggedProjectId = projectId;
+        card.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', projectId);
+      });
+
+      card.addEventListener('dragend', () => {
+        card.classList.remove('dragging');
+        document.querySelectorAll('.project-card').forEach(c => c.classList.remove('drag-over'));
+        draggedProjectId = null;
+      });
+
+      card.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (draggedProjectId && draggedProjectId !== projectId) {
+          card.classList.add('drag-over');
+        }
+      });
+
+      card.addEventListener('dragleave', () => {
+        card.classList.remove('drag-over');
+      });
+
+      card.addEventListener('drop', (e) => {
+        e.preventDefault();
+        card.classList.remove('drag-over');
+        const sourceId = draggedProjectId || e.dataTransfer.getData('text/plain');
+        if (!sourceId || sourceId === projectId) return;
+
+        const fromIndex = projects.findIndex(p => p.id === sourceId);
+        const toIndex = projects.findIndex(p => p.id === projectId);
+        if (fromIndex === -1 || toIndex === -1) return;
+
+        const [movedItem] = projects.splice(fromIndex, 1);
+        projects.splice(toIndex, 0, movedItem);
+        saveProjects();
+        renderPortfolio();
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       4. FILTERING, VIEW MODE, SEARCH & SORTING
+       ------------------------------------------------------------------------- */
+    function filterProjects(category, btnElement) {
+      currentFilter = category;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-filter') === category);
+      });
+      renderPortfolio();
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      localStorage.setItem(VIEW_KEY, mode);
+      const gridBtn = document.getElementById('view-grid-btn');
+      const listBtn = document.getElementById('view-list-btn');
+      if (mode === 'grid') {
+        gridBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer bg-purple-950/80 text-yellow-300 border border-purple-700/50';
+        listBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer text-zinc-400 hover:text-yellow-300';
+      } else {
+        listBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer bg-purple-950/80 text-yellow-300 border border-purple-700/50';
+        gridBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer text-zinc-400 hover:text-yellow-300';
+      }
+      renderPortfolio();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val;
+      renderPortfolio();
+    }
+
+    function handleSort(val) {
+      sortMode = val;
+      renderPortfolio();
+    }
+
+    function incrementRunCount(id) {
+      const target = projects.find(p => p.id === id);
+      if (target) {
+        target.runs = (target.runs || 0) + 1;
+        saveProjects();
+        setTimeout(renderPortfolio, 150);
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       5. ADD, EDIT, DELETE & PIN PROJECTS
+       ------------------------------------------------------------------------- */
+    function openAddModal(defaultCategory = 'sites') {
+      document.getElementById('edit-proj-id').value = '';
+      document.getElementById('modal-heading').innerHTML = '<span>🚀</span> Add Site or Project';
+      document.getElementById('save-btn-label').textContent = 'Save Project';
+      document.getElementById('add-project-form').reset();
+      document.getElementById('proj-category').value = defaultCategory;
+      document.getElementById('proj-status').value = 'Live';
+      document.getElementById('export-status').classList.add('hidden');
+
+      const modal = document.getElementById('add-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('proj-title').focus(), 50);
+    }
+
+    function openEditModal(id) {
+      const proj = projects.find(p => p.id === id);
+      if (!proj) return;
+
+      document.getElementById('edit-proj-id').value = proj.id;
+      document.getElementById('modal-heading').innerHTML = '<span>✎</span> Edit Project';
+      document.getElementById('save-btn-label').textContent = 'Update Project';
+      document.getElementById('proj-title').value = proj.title;
+      document.getElementById('proj-category').value = proj.category;
+      document.getElementById('proj-status').value = proj.status || 'Live';
+      document.getElementById('proj-url').value = proj.url;
+      document.getElementById('proj-desc').value = proj.description;
+      document.getElementById('proj-tags').value = (proj.tags || []).join(', ');
+      document.getElementById('proj-featured').checked = !!proj.featured;
+      document.getElementById('export-status').classList.add('hidden');
+
+      const modal = document.getElementById('add-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddModal() {
+      const modal = document.getElementById('add-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSaveProject(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-proj-id').value;
+      const title = document.getElementById('proj-title').value.trim();
+      const category = document.getElementById('proj-category').value;
+      const status = document.getElementById('proj-status').value;
+      const url = document.getElementById('proj-url').value.trim();
+      const description = document.getElementById('proj-desc').value.trim();
+      const tagsRaw = document.getElementById('proj-tags').value;
+      const featured = document.getElementById('proj-featured').checked;
+
+      const tags = tagsRaw
+        .split(',')
+        .map(t => t.trim())
+        .filter(Boolean);
+
+      if (!title || !url) return;
+
+      if (editId) {
+        const idx = projects.findIndex(p => p.id === editId);
+        if (idx !== -1) {
+          projects[idx] = { ...projects[idx], title, category, status, url, description, tags, featured };
+        }
+      } else {
+        projects.push({
+          id: 'proj-' + Date.now(),
+          title,
+          category,
+          status,
+          url,
+          description,
+          tags,
+          featured,
+          runs: 0,
+          createdAt: Date.now()
+        });
+      }
+
+      saveProjects();
+      renderPortfolio();
+      closeAddModal();
+    }
+
+    function toggleFeatured(id) {
+      const proj = projects.find(p => p.id === id);
+      if (proj) {
+        proj.featured = !proj.featured;
+        saveProjects();
+        renderPortfolio();
+      }
+    }
+
+    function deleteProject(id) {
+      projects = projects.filter(p => p.id !== id);
+      saveProjects();
+      renderPortfolio();
+    }
+
+    /* -------------------------------------------------------------------------
+       6. QUICK LIVE PREVIEW MODAL
+       ------------------------------------------------------------------------- */
+    function openPreviewModal(id) {
+      const proj = projects.find(p => p.id === id);
+      if (!proj) return;
+      incrementRunCount(id);
+
+      document.getElementById('preview-title').textContent = proj.title;
+      document.getElementById('preview-url-label').textContent = `(${proj.url})`;
+      document.getElementById('preview-newtab-link').href = proj.url;
+      document.getElementById('preview-iframe').src = proj.url;
+
+      const modal = document.getElementById('preview-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePreviewModal() {
+      const modal = document.getElementById('preview-modal');
+      document.getElementById('preview-iframe').src = 'about:blank';
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /* -------------------------------------------------------------------------
+       7. EXPORT STANDALONE HTML & JSON BACKUP / RESTORE
+       ------------------------------------------------------------------------- */
+    function showStatusMessage(msg) {
+      const statusEl = document.getElementById('export-status');
+      statusEl.textContent = msg;
+      statusEl.classList.remove('hidden');
+    }
+
+    function exportStandaloneHTML() {
+      let htmlSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const serialized = JSON.stringify(projects, null, 2);
+      htmlSource = htmlSource.replace(
+        /const DEFAULT_PROJECTS = \[[\s\S]*?\];/,
+        `const DEFAULT_PROJECTS = ${serialized};`
+      );
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = htmlSource;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showStatusMessage('Copied complete standalone HTML with all projects to clipboard!');
+      } catch (err) {
+        console.error('Copy failed:', err);
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function downloadJSONBackup() {
+      const dataStr = JSON.stringify({
+        portfolio: "Lietson's CS Portfolio",
+        exportedAt: new Date().toISOString(),
+        projects
+      }, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lietson-portfolio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showStatusMessage('Downloaded JSON backup file!');
+    }
+
+    function importJSONBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedList = Array.isArray(parsed) ? parsed : parsed.projects;
+          if (Array.isArray(importedList) && importedList.length > 0) {
+            projects = importedList;
+            saveProjects();
+            renderPortfolio();
+            showStatusMessage(`Imported ${projects.length} project(s) from JSON!`);
+          } else {
+            showStatusMessage('Invalid JSON backup format.');
+          }
+        } catch (err) {
+          showStatusMessage('Could not parse JSON file.');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    /* -------------------------------------------------------------------------
+       8. INTERACTIVE COMMAND PALETTE (Ctrl+K / Cmd+K)
+       ------------------------------------------------------------------------- */
+    function openCommandPalette() {
+      const modal = document.getElementById('cmd-modal');
+      const input = document.getElementById('cmd-input');
+      input.value = '';
+      renderCommandList('');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 30);
+    }
+
+    function closeCommandPalette() {
+      const modal = document.getElementById('cmd-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderCommandList(query) {
+      const list = document.getElementById('cmd-list');
+      const q = query.trim().toLowerCase();
+
+      const actions = [
+        { icon: '🚀', label: 'Add New Site or Project', hint: 'N', run: () => { closeCommandPalette(); openAddModal(); } },
+        { icon: '⊞', label: 'Switch to Grid View', hint: 'View', run: () => { setViewMode('grid'); closeCommandPalette(); } },
+        { icon: '☰', label: 'Switch to List View', hint: 'View', run: () => { setViewMode('list'); closeCommandPalette(); } },
+        { icon: '🧪', label: 'Filter: Sims Only', hint: 'Filter', run: () => { filterProjects('sims'); closeCommandPalette(); } },
+        { icon: '🌐', label: 'Filter: Sites Only', hint: 'Filter', run: () => { filterProjects('sites'); closeCommandPalette(); } },
+        { icon: '🎮', label: 'Filter: Games Only', hint: 'Filter', run: () => { filterProjects('games'); closeCommandPalette(); } },
+        { icon: '📁', label: 'Show All Projects', hint: 'Filter', run: () => { filterProjects('all'); closeCommandPalette(); } },
+        { icon: '✨', label: 'Toggle Background Particles FX', hint: 'FX', run: () => { toggleBackgroundFX(); closeCommandPalette(); } },
+        { icon: '⬇', label: 'Download JSON Backup', hint: 'Backup', run: () => { downloadJSONBackup(); closeCommandPalette(); } }
+      ];
+
+      const projectItems = projects.map(p => ({
+        icon: '🔗',
+        label: `Open: ${p.title}`,
+        hint: p.url,
+        run: () => {
+          incrementRunCount(p.id);
+          window.open(p.url, '_blank', 'noopener,noreferrer');
+          closeCommandPalette();
+        }
+      }));
+
+      const allCommands = [...projectItems, ...actions].filter(item =>
+        !q || item.label.toLowerCase().includes(q) || item.hint.toLowerCase().includes(q)
+      );
+
+      if (allCommands.length === 0) {
+        list.innerHTML = `<div class="p-4 text-center text-xs text-zinc-500">No matching commands or projects.</div>`;
+        return;
+      }
+
+      list.innerHTML = '';
+      allCommands.forEach(cmd => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full px-4 py-2.5 text-left flex items-center justify-between hover:bg-purple-950/50 transition cursor-pointer';
+        btn.innerHTML = `
+          <span class="flex items-center gap-2.5 text-sm text-zinc-200">
+            <span>${cmd.icon}</span>
+            <span>${escapeHTML(cmd.label)}</span>
+          </span>
+          <span class="font-mono-code text-[11px] text-zinc-500">${escapeHTML(cmd.hint)}</span>
+        `;
+        btn.onclick = cmd.run;
+        list.appendChild(btn);
+      });
+    }
+
+    // Global Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const cmdModal = document.getElementById('cmd-modal');
+        if (cmdModal.classList.contains('hidden')) openCommandPalette();
+        else closeCommandPalette();
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        closeAddModal();
+        closePreviewModal();
+        closeCommandPalette();
+        return;
+      }
+
+      const tag = document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (e.key === '/') {
+        e.preventDefault();
+        document.getElementById('search-input').focus();
+      } else if (e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        openAddModal();
+      }
+    });
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    /* -------------------------------------------------------------------------
+       9. TYPEWRITER SUBTITLE EFFECT
+       ------------------------------------------------------------------------- */
+    const taglines = [
+      "Building simulations, websites & games.",
+      "Exploring algorithms, physics & interactive code.",
+      "Click any card below to launch in a new tab."
+    ];
+    let taglineIdx = 0, charIdx = taglines[0].length, isDeleting = true;
+    const typeEl = document.getElementById('typewriter-text');
+
+    function tickTypewriter() {
+      const current = taglines[taglineIdx];
+      if (isDeleting) {
+        charIdx--;
+        typeEl.textContent = current.substring(0, charIdx);
+        if (charIdx === 0) {
+          isDeleting = false;
+          taglineIdx = (taglineIdx + 1) % taglines.length;
+          setTimeout(tickTypewriter, 450);
+          return;
+        }
+        setTimeout(tickTypewriter, 28);
+      } else {
+        charIdx++;
+        typeEl.textContent = current.substring(0, charIdx);
+        if (charIdx === current.length) {
+          isDeleting = true;
+          setTimeout(tickTypewriter, 2800);
+          return;
+        }
+        setTimeout(tickTypewriter, 45);
+      }
+    }
+    setTimeout(tickTypewriter, 2500);
+
+    /* -------------------------------------------------------------------------
+       10. 3D CARD TILT & CURSOR SPOTLIGHT
+       ------------------------------------------------------------------------- */
+    function attachCardTilt(card) {
+      card.addEventListener('mousemove', (e) => {
+        if (viewMode === 'list' || card.classList.contains('dragging')) return;
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
+
+        const rotateX = ((y - rect.height / 2) / rect.height) * -5;
+        const rotateY = ((x - rect.width / 2) / rect.width) * 5;
+        card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-3px)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       11. INTERACTIVE PARTICLE CONSTELLATION CANVAS (MIDNIGHT PURPLE & MUTED GOLD)
+       ------------------------------------------------------------------------- */
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let fxEnabled = true;
+    let particles = [];
+    const mouse = { x: null, y: null };
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initParticles() {
+      resizeCanvas();
+      const count = Math.min(48, Math.floor((window.innerWidth * window.innerHeight) / 24000));
+      particles = Array.from({ length: count }, (_, i) => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        r: 1.4 + Math.random() * 1.6,
+        color: i % 2 === 0 ? '107, 33, 168' : '202, 138, 4'
       }));
     }
 
-    function animateMotes() {
-      ctx.clearRect(0, 0, width, height);
+    function animateParticles() {
+      if (fxEnabled) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      for (const m of motes) {
-        m.x += m.vx;
-        m.y += m.vy;
-        m.phase += m.speed;
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
 
-        if (m.x < 0) m.x = width;
-        if (m.x > width) m.x = 0;
-        if (m.y < 0) m.y = height;
-        if (m.y > height) m.y = 0;
+          if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+          if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
 
-        // Sharp sparkle glint like a mirror tile catching light
-        const glint = Math.pow(Math.max(0, Math.sin(m.phase)), 4);
-        const alpha = 0.08 + glint * 0.75;
+          if (mouse.x !== null && mouse.y !== null) {
+            const dx = p.x - mouse.x;
+            const dy = p.y - mouse.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 130 && dist > 0) {
+              p.x += (dx / dist) * 0.7;
+              p.y += (dy / dist) * 0.7;
+            }
+          }
 
-        ctx.save();
-        ctx.translate(m.x, m.y);
-        ctx.rotate(m.phase * 0.4);
-        ctx.fillStyle = `${m.color} ${alpha.toFixed(3)})`;
-        ctx.shadowBlur = glint * 14;
-        ctx.shadowColor = `${m.color} 0.9)`;
-        ctx.fillRect(-m.size / 2, -m.size / 2, m.size, m.size);
-        ctx.restore();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${p.color}, 0.52)`;
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j];
+            const dist = Math.hypot(p.x - q.x, p.y - q.y);
+            if (dist < 120) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(107, 33, 168, ${(1 - dist / 120) * 0.18})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
       }
-
-      requestAnimationFrame(animateMotes);
+      requestAnimationFrame(animateParticles);
     }
 
-    window.addEventListener('resize', initCanvas);
-    initCanvas();
-    animateMotes();
+    function toggleBackgroundFX() {
+      fxEnabled = !fxEnabled;
+      canvas.style.opacity = fxEnabled ? '1' : '0';
+      document.getElementById('fx-toggle-btn').textContent = fxEnabled ? '✨ FX: ON' : '✨ FX: OFF';
+    }
 
-    // 3. VIP Email Form Handler (Hook up your backend/Mailchimp/Formspree endpoint here later)
-    const form = document.getElementById('notifyForm');
-    const emailInput = document.getElementById('emailInput');
-    const feedback = document.getElementById('formFeedback');
+    window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+    window.addEventListener('mouseleave', () => { mouse.x = null; mouse.y = null; });
+    window.addEventListener('resize', initParticles);
 
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const email = emailInput.value.trim();
-      if (!email) return;
-
-      feedback.textContent = `You're on the velvet list (${email}). We'll be in touch.`;
-      feedback.classList.add('visible');
-      emailInput.value = '';
+    // Boot Portfolio
+    loadProjects();
+    setViewMode(viewMode);
+    initParticles();
+    animateParticles();
+  </script>
+</body>
+</html>
