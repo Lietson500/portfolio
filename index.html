@@ -4,24 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lietson's CS Portfolio</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
+    /* =========================================================================
+       ULTRA-DARK THEME: PITCH BLACK, MIDNIGHT PURPLE & MUTED GOLD/YELLOW
+       ========================================================================= */
     :root {
       --bg: #020204;
       --surface: #08070d;
       --surface-hover: #0e0b18;
       --border: #1e1533;
+      --purple-deep: #3b0764;
       --purple: #581c87;
-      --purple-glow: rgba(88, 28, 135, 0.35);
       --gold: #ca8a04;
       --gold-bright: #eab308;
-      --gold-glow: rgba(234, 179, 8, 0.25);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       background-color: var(--bg);
@@ -31,17 +37,20 @@
       overflow-x: hidden;
     }
 
-    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
 
+    /* Ambient deep glow backdrop */
     .ambient-bg {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(circle at 15% 15%, rgba(59, 7, 100, 0.18), transparent 45%),
-        radial-gradient(circle at 85% 20%, rgba(161, 98, 7, 0.10), transparent 40%),
-        radial-gradient(circle at 50% 90%, rgba(88, 28, 135, 0.12), transparent 50%);
+        radial-gradient(circle at 15% 15%, rgba(59, 7, 100, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(202, 138, 4, 0.10), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(88, 28, 135, 0.14), transparent 50%);
     }
 
     #constellation {
@@ -51,6 +60,7 @@
       pointer-events: none;
     }
 
+    /* Gradient Title */
     .title-gradient {
       background: linear-gradient(110deg, #f8fafc 0%, #eab308 45%, #9333ea 100%);
       -webkit-background-clip: text;
@@ -58,6 +68,7 @@
       background-clip: text;
     }
 
+    /* Spotlight Hover Cards */
     .project-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -72,8 +83,8 @@
       inset: 0;
       background: radial-gradient(
         420px circle at var(--mx, 50%) var(--my, 50%),
-        rgba(234, 179, 8, 0.10),
-        rgba(88, 28, 135, 0.08) 40%,
+        rgba(234, 179, 8, 0.12),
+        rgba(88, 28, 135, 0.10) 40%,
         transparent 70%
       );
       opacity: 0;
@@ -86,15 +97,21 @@
     }
 
     .project-card:hover {
-      border-color: rgba(202, 138, 4, 0.55);
-      box-shadow: 0 14px 36px -14px rgba(88, 28, 135, 0.45), 0 0 0 1px rgba(234, 179, 8, 0.15);
+      border-color: rgba(202, 138, 4, 0.6);
+      box-shadow: 0 14px 36px -14px rgba(88, 28, 135, 0.5), 0 0 0 1px rgba(234, 179, 8, 0.16);
       background: var(--surface-hover);
       transform: translateY(-3px);
     }
 
+    /* Starred card subtle gold accent border */
+    .project-card.is-starred {
+      border-color: rgba(202, 138, 4, 0.35);
+    }
+
+    /* Primary Button */
     .btn-primary {
-      background: linear-gradient(135deg, #3b0764 0%, #581c87 55%, #a16207 100%);
-      border: 1px solid rgba(234, 179, 8, 0.35);
+      background: linear-gradient(135deg, #3b0764 0%, #581c87 55%, #ca8a04 100%);
+      border: 1px solid rgba(234, 179, 8, 0.38);
       color: #fefce8;
       transition: filter 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
     }
@@ -105,8 +122,9 @@
       transform: translateY(-1px);
     }
 
+    /* Filter Buttons */
     .filter-btn {
-      background: #0a0812;
+      background: #08070d;
       border: 1px solid #1e1533;
       color: #9ca3af;
       transition: all 0.2s ease;
@@ -118,12 +136,27 @@
     }
 
     .filter-btn.active {
-      background: linear-gradient(135deg, #3b0764 0%, #581c87 65%, #a16207 100%);
+      background: linear-gradient(135deg, #3b0764 0%, #581c87 65%, #ca8a04 100%);
       border-color: rgba(234, 179, 8, 0.55);
       color: #fef9c3;
       box-shadow: 0 0 16px rgba(88, 28, 135, 0.45);
     }
 
+    /* Typewriter cursor blink */
+    .cursor-blink {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background-color: #eab308;
+      vertical-align: -2px;
+      margin-left: 2px;
+      animation: blink 0.9s steps(2, start) infinite;
+    }
+    @keyframes blink {
+      to { visibility: hidden; }
+    }
+
+    /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #020204; }
     ::-webkit-scrollbar-thumb { background: #261a3f; border-radius: 4px; }
@@ -131,21 +164,24 @@
   </style>
 </head>
 <body class="selection:bg-purple-900 selection:text-yellow-300">
-  <div class="ambient-bg"></div>
-  <canvas id="constellation"></canvas>
+  <!-- Ambient Glow & Interactive Particle Constellation -->
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <canvas id="constellation" aria-hidden="true"></canvas>
 
   <div class="relative z-10 max-w-6xl mx-auto px-5 py-10 sm:py-14">
-    <!-- Top Bar -->
+    <!-- Header Section -->
     <header class="flex flex-col gap-6 mb-10">
       <div class="flex flex-wrap items-center justify-between gap-4">
-        <span class="font-mono text-xs uppercase tracking-widest px-3 py-1 rounded-full border border-purple-900/80 bg-[#0b0814] text-yellow-500/90">
+        <span class="font-mono text-xs uppercase tracking-widest px-3 py-1 rounded-full border border-purple-900/80 bg-[#08070d] text-yellow-500/90">
           // CS Project Showcase
         </span>
         <div class="flex items-center gap-2">
-          <button id="fxToggle" class="text-xs font-mono px-3 py-1.5 rounded-lg border border-purple-950 bg-[#090710] text-gray-300 hover:border-yellow-600/60 hover:text-yellow-400 transition">
+          <button id="fxToggle" type="button"
+            class="text-xs font-mono px-3 py-2 rounded-lg border border-purple-950 bg-[#08070d] text-gray-300 hover:border-yellow-600/60 hover:text-yellow-400 transition cursor-pointer">
             FX: ON
           </button>
-          <button id="openAddModal" class="btn-primary text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg flex items-center gap-2">
+          <button id="openAddModal" type="button"
+            class="btn-primary text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg flex items-center gap-2 cursor-pointer">
             <span>+</span> Add Site / Project
           </button>
         </div>
@@ -155,21 +191,544 @@
         <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight title-gradient pb-1">
           Lietson's CS Portfolio
         </h1>
-        <p id="subtitle" class="mt-2 text-sm sm:text-base text-gray-400 font-mono min-h-[1.5rem]"></p>
+        <p class="mt-2 text-sm sm:text-base text-gray-400 font-mono min-h-[1.5rem]">
+          <span id="subtitle"></span><span class="cursor-blink" aria-hidden="true"></span>
+        </p>
       </div>
     </header>
 
-    <!-- Controls: Filters + Search -->
+    <!-- Controls: Category Filters with Live Counts & Search Bar -->
     <section class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-      <div id="filterBar" class="flex flex-wrap items-center gap-2">
-        <button data-cat="All" class="filter-btn active text-xs sm:text-sm font-medium px-4 py-2 rounded-lg">
+      <div id="filterBar" class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter projects by category">
+        <button type="button" data-cat="All" class="filter-btn active text-xs sm:text-sm font-medium px-4 py-2 rounded-lg cursor-pointer">
           All <span class="ml-1 opacity-75 font-mono text-xs" data-count="All">0</span>
         </button>
-        <button data-cat="Sims" class="filter-btn text-xs sm:text-sm font-medium px-4 py-2 rounded-lg">
+        <button type="button" data-cat="Sims" class="filter-btn text-xs sm:text-sm font-medium px-4 py-2 rounded-lg cursor-pointer">
           Sims <span class="ml-1 opacity-75 font-mono text-xs" data-count="Sims">0</span>
         </button>
-        <button data-cat="Sites" class="filter-btn text-xs sm:text-sm font-medium px-4 py-2 rounded-lg">
+        <button type="button" data-cat="Sites" class="filter-btn text-xs sm:text-sm font-medium px-4 py-2 rounded-lg cursor-pointer">
           Sites <span class="ml-1 opacity-75 font-mono text-xs" data-count="Sites">0</span>
         </button>
-        <button data-cat="Games" class="filter-btn text-xs sm:text-sm font-medium px-4 py-2 rounded-lg">
-          Games
+        <button type="button" data-cat="Games" class="filter-btn text-xs sm:text-sm font-medium px-4 py-2 rounded-lg cursor-pointer">
+          Games <span class="ml-1 opacity-75 font-mono text-xs" data-count="Games">0</span>
+        </button>
+        <button type="button" data-cat="Other" class="filter-btn text-xs sm:text-sm font-medium px-4 py-2 rounded-lg cursor-pointer">
+          Other <span class="ml-1 opacity-75 font-mono text-xs" data-count="Other">0</span>
+        </button>
+      </div>
+
+      <div class="relative w-full md:w-64">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search projects... (/)"
+          aria-label="Search projects"
+          class="w-full bg-[#08070d] border border-[#1e1533] rounded-lg px-3.5 py-2 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-yellow-600/70 transition"
+        />
+      </div>
+    </section>
+
+    <!-- Project Grid -->
+    <main id="projectGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" aria-live="polite"></main>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16 border border-dashed border-purple-950 rounded-2xl bg-[#08070d]/70">
+      <p class="text-gray-400 text-sm">No projects match this filter yet.</p>
+      <button id="emptyAddBtn" type="button" class="mt-4 btn-primary text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer">
+        + Add a Project
+      </button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-16 pt-6 border-t border-purple-950/60 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-500 font-mono">
+      <span>&copy; <span id="year"></span> Lietson's CS Portfolio</span>
+      <span>Built with HTML, Tailwind &amp; JS</span>
+    </footer>
+  </div>
+
+  <!-- Add / Edit Project Modal -->
+  <div id="projectModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="w-full max-w-md bg-[#08070d] border border-purple-900/60 rounded-2xl p-6 shadow-2xl shadow-purple-950/40">
+      <div class="flex items-center justify-between mb-5">
+        <h2 id="modalTitle" class="text-lg font-bold text-yellow-400">Add Site / Project</h2>
+        <button id="closeModal" type="button" class="text-gray-400 hover:text-white text-xl leading-none cursor-pointer" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="projectForm" class="space-y-4">
+        <input type="hidden" id="editId" />
+
+        <div>
+          <label for="projTitle" class="block text-xs font-mono text-gray-400 mb-1">Title</label>
+          <input id="projTitle" required type="text" placeholder="e.g., My Cool Site"
+            class="w-full bg-[#020204] border border-[#24193d] rounded-lg px-3 py-2 text-sm text-gray-100 focus:outline-none focus:border-yellow-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="projCategory" class="block text-xs font-mono text-gray-400 mb-1">Category</label>
+            <select id="projCategory"
+              class="w-full bg-[#020204] border border-[#24193d] rounded-lg px-3 py-2 text-sm text-gray-100 focus:outline-none focus:border-yellow-500">
+              <option value="Sites">Sites</option>
+              <option value="Sims">Sims</option>
+              <option value="Games">Games</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="projStatus" class="block text-xs font-mono text-gray-400 mb-1">Status</label>
+            <select id="projStatus"
+              class="w-full bg-[#020204] border border-[#24193d] rounded-lg px-3 py-2 text-sm text-gray-100 focus:outline-none focus:border-yellow-500">
+              <option value="Live">Live</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Beta">Beta</option>
+              <option value="Prototype">Prototype</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="projUrl" class="block text-xs font-mono text-gray-400 mb-1">URL or File Path</label>
+          <input id="projUrl" required type="text" placeholder="https://lietson500.github.io/portfolio/..."
+            class="w-full bg-[#020204] border border-[#24193d] rounded-lg px-3 py-2 text-sm text-gray-100 focus:outline-none focus:border-yellow-500 font-mono" />
+        </div>
+
+        <div>
+          <label for="projDesc" class="block text-xs font-mono text-gray-400 mb-1">Short Description</label>
+          <textarea id="projDesc" rows="2" placeholder="What does this project do?"
+            class="w-full bg-[#020204] border border-[#24193d] rounded-lg px-3 py-2 text-sm text-gray-100 focus:outline-none focus:border-yellow-500"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 gap-3">
+          <button type="button" id="resetDefaultsBtn" class="text-xs font-mono text-gray-500 hover:text-yellow-400 transition cursor-pointer">
+            Reset Defaults
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="cancelModal" class="px-4 py-2 text-xs rounded-lg border border-purple-950 text-gray-300 hover:bg-purple-950/40 cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit" class="btn-primary px-4 py-2 text-xs font-semibold rounded-lg cursor-pointer">
+              Save Project
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Set current year in footer
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Persistence Key & Default Starter Projects
+    const STORAGE_KEY = 'lietson_cs_portfolio_v5';
+
+    const DEFAULT_PROJECTS = [
+      {
+        id: 'deadstar-1',
+        title: 'Deadstar',
+        category: 'Games',
+        status: 'Live',
+        url: 'https://lietson500.github.io/portfolio/game1.html',
+        description: 'Fly through space and take out the invaders',
+        starred: true
+      },
+      {
+        id: 'sim-2',
+        title: 'Simulation 2',
+        category: 'Sims',
+        status: 'Live',
+        url: 'https://lietson500.github.io/portfolio/sim2.html',
+        description: 'Interactive computer science simulation exploring dynamic systems and emergent behavior.',
+        starred: false
+      },
+      {
+        id: 'sim-1',
+        title: 'Simulation 1',
+        category: 'Sims',
+        status: 'Live',
+        url: 'https://lietson500.github.io/portfolio/sim1.html',
+        description: 'My foundational interactive computer science simulation exploring dynamic systems and real-time rendering.',
+        starred: false
+      },
+      {
+        id: 'guest-log',
+        title: 'Guest Log',
+        category: 'Sites',
+        status: 'Live',
+        url: 'https://lietson500.github.io/portfolio/data.html',
+        description: 'Visitor guest log web application for viewing and recording entries.',
+        starred: false
+      },
+      {
+        id: 'notes-app',
+        title: 'Notes App',
+        category: 'Sites',
+        status: 'Live',
+        url: 'https://lietson500.github.io/portfolio/data.html',
+        description: 'Web application for creating, saving, and managing notes.',
+        starred: false
+      }
+    ];
+
+    let projects = loadProjects();
+    let activeCategory = 'All';
+    let searchQuery = '';
+    let fxEnabled = true;
+
+    /** Safely load projects from localStorage with fallback to DEFAULT_PROJECTS */
+    function loadProjects() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {
+        console.warn('localStorage load failed:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+    }
+
+    /** Persist projects to localStorage */
+    function saveProjects() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+      } catch (e) {
+        console.warn('localStorage save failed:', e);
+      }
+    }
+
+    const badgeStyles = {
+      Sims: 'border-purple-700/60 bg-purple-950/50 text-purple-200',
+      Sites: 'border-yellow-600/60 bg-yellow-950/40 text-yellow-300',
+      Games: 'border-fuchsia-700/60 bg-fuchsia-950/50 text-fuchsia-200',
+      Other: 'border-gray-600/60 bg-gray-900/60 text-gray-300'
+    };
+
+    /** Update live category counter badges */
+    function updateCounts() {
+      const counts = { All: projects.length, Sims: 0, Sites: 0, Games: 0, Other: 0 };
+      projects.forEach(p => {
+        if (counts[p.category] !== undefined) counts[p.category]++;
+      });
+      Object.entries(counts).forEach(([cat, num]) => {
+        const el = document.querySelector(`[data-count="${cat}"]`);
+        if (el) el.textContent = num;
+      });
+    }
+
+    /** Escape HTML special characters to prevent injection */
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /** Render the filtered and sorted project cards */
+    function render() {
+      updateCounts();
+      const grid = document.getElementById('projectGrid');
+      const empty = document.getElementById('emptyState');
+
+      const filtered = projects
+        .filter(p => activeCategory === 'All' || p.category === activeCategory)
+        .filter(p => {
+          if (!searchQuery) return true;
+          const q = searchQuery.toLowerCase();
+          return (
+            p.title.toLowerCase().includes(q) ||
+            (p.description || '').toLowerCase().includes(q) ||
+            p.category.toLowerCase().includes(q) ||
+            (p.url || '').toLowerCase().includes(q)
+          );
+        })
+        .sort((a, b) => Number(b.starred) - Number(a.starred));
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(p => `
+        <article class="project-card ${p.starred ? 'is-starred' : ''} rounded-2xl p-5 flex flex-col justify-between min-h-[210px]">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full border ${badgeStyles[p.category] || badgeStyles.Other}">
+                  ${escapeHtml(p.category)}
+                </span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border border-purple-900/60 text-yellow-500/85 bg-[#020204]">
+                  ${escapeHtml(p.status || 'Live')}
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5 text-gray-500">
+                <button type="button" onclick="toggleStar('${escapeHtml(p.id)}')" title="${p.starred ? 'Unpin' : 'Pin to top'}"
+                  class="transition text-sm cursor-pointer ${p.starred ? 'text-yellow-400' : 'hover:text-yellow-400'}">
+                  ${p.starred ? '★' : '☆'}
+                </button>
+                <button type="button" onclick="editProject('${escapeHtml(p.id)}')" title="Edit"
+                  class="hover:text-purple-300 transition text-xs px-1 cursor-pointer">
+                  ✎
+                </button>
+                <button type="button" onclick="deleteProject('${escapeHtml(p.id)}')" title="Delete"
+                  class="hover:text-red-400 transition text-xs px-1 cursor-pointer">
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <h3 class="text-lg font-bold text-gray-100 mb-1.5">
+              ${escapeHtml(p.title)}
+            </h3>
+            <p class="text-sm text-gray-400 leading-relaxed mb-5">
+              ${escapeHtml(p.description || 'Interactive computer science project.')}
+            </p>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-purple-950/60">
+            <span class="text-[11px] font-mono text-gray-500 truncate max-w-[165px]" title="${escapeHtml(p.url)}">
+              ${escapeHtml(p.url.replace(/^https?:\/\//, ''))}
+            </span>
+            <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer"
+              class="btn-primary text-xs font-semibold px-3.5 py-1.5 rounded-lg inline-flex items-center gap-1.5 shrink-0">
+              Launch <span>↗</span>
+            </a>
+          </div>
+        </article>
+      `).join('');
+
+      attachSpotlight();
+    }
+
+    /** Attach mouse-tracking spotlight glow to each card */
+    function attachSpotlight() {
+      document.querySelectorAll('.project-card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+          card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        });
+      });
+    }
+
+    /** Toggle pinned/starred state for a project */
+    window.toggleStar = function(id) {
+      const p = projects.find(x => x.id === id);
+      if (p) {
+        p.starred = !p.starred;
+        saveProjects();
+        render();
+      }
+    };
+
+    /** Remove a project */
+    window.deleteProject = function(id) {
+      projects = projects.filter(x => x.id !== id);
+      saveProjects();
+      render();
+    };
+
+    /** Open modal populated for editing an existing project */
+    window.editProject = function(id) {
+      const p = projects.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('modalTitle').textContent = 'Edit Project';
+      document.getElementById('editId').value = p.id;
+      document.getElementById('projTitle').value = p.title;
+      document.getElementById('projCategory').value = p.category;
+      document.getElementById('projStatus').value = p.status || 'Live';
+      document.getElementById('projUrl').value = p.url;
+      document.getElementById('projDesc').value = p.description || '';
+      document.getElementById('projectModal').classList.remove('hidden');
+    };
+
+    // Category filter button listeners
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCategory = btn.dataset.cat;
+        render();
+      });
+    });
+
+    // Live search bar
+    const searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('input', e => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    // Keyboard shortcuts: '/' focuses search, 'Escape' closes modal
+    window.addEventListener('keydown', e => {
+      const tag = document.activeElement.tagName;
+      if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+        e.preventDefault();
+        searchInput.focus();
+      }
+      if (e.key === 'Escape') {
+        document.getElementById('projectModal').classList.add('hidden');
+      }
+    });
+
+    // Modal controls
+    const modal = document.getElementById('projectModal');
+    const openModal = () => {
+      document.getElementById('modalTitle').textContent = 'Add Site / Project';
+      document.getElementById('projectForm').reset();
+      document.getElementById('editId').value = '';
+      modal.classList.remove('hidden');
+      setTimeout(() => document.getElementById('projTitle').focus(), 40);
+    };
+
+    document.getElementById('openAddModal').addEventListener('click', openModal);
+    document.getElementById('emptyAddBtn').addEventListener('click', openModal);
+    document.getElementById('closeModal').addEventListener('click', () => modal.classList.add('hidden'));
+    document.getElementById('cancelModal').addEventListener('click', () => modal.classList.add('hidden'));
+
+    // Reset back to the 5 default cards
+    document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
+      projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+      saveProjects();
+      modal.classList.add('hidden');
+      render();
+    });
+
+    // Save new or edited project
+    document.getElementById('projectForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value;
+      const entry = {
+        id: editId || 'proj-' + Date.now(),
+        title: document.getElementById('projTitle').value.trim(),
+        category: document.getElementById('projCategory').value,
+        status: document.getElementById('projStatus').value,
+        url: document.getElementById('projUrl').value.trim(),
+        description: document.getElementById('projDesc').value.trim(),
+        starred: false
+      };
+
+      if (editId) {
+        const idx = projects.findIndex(x => x.id === editId);
+        if (idx !== -1) {
+          entry.starred = projects[idx].starred;
+          projects[idx] = entry;
+        }
+      } else {
+        projects.push(entry);
+      }
+
+      saveProjects();
+      modal.classList.add('hidden');
+      render();
+    });
+
+    // Typewriter subtitle effect
+    const lines = [
+      'Simulations, websites, games & experiments.',
+      'Code, physics, logic & interactive systems.'
+    ];
+    let li = 0, ci = 0, deleting = false;
+    const subEl = document.getElementById('subtitle');
+    function typeLoop() {
+      const current = lines[li];
+      subEl.textContent = current.slice(0, ci);
+      if (!deleting && ci < current.length) {
+        ci++;
+        setTimeout(typeLoop, 55);
+      } else if (!deleting && ci === current.length) {
+        deleting = true;
+        setTimeout(typeLoop, 2200);
+      } else if (deleting && ci > 0) {
+        ci--;
+        setTimeout(typeLoop, 28);
+      } else {
+        deleting = false;
+        li = (li + 1) % lines.length;
+        setTimeout(typeLoop, 400);
+      }
+    }
+    typeLoop();
+
+    // Interactive particle constellation background
+    const canvas = document.getElementById('constellation');
+    const ctx = canvas.getContext('2d');
+    let w, h, particles = [];
+    const mouse = { x: null, y: null };
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      particles = Array.from({ length: Math.min(48, Math.floor(w / 28)) }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: Math.random() * 1.6 + 0.8,
+        gold: Math.random() > 0.55
+      }));
+    }
+    window.addEventListener('resize', resize);
+    window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+    window.addEventListener('mouseleave', () => { mouse.x = null; mouse.y = null; });
+    resize();
+
+    document.getElementById('fxToggle').addEventListener('click', e => {
+      fxEnabled = !fxEnabled;
+      e.target.textContent = `FX: ${fxEnabled ? 'ON' : 'OFF'}`;
+      if (!fxEnabled) ctx.clearRect(0, 0, w, h);
+    });
+
+    function animate() {
+      if (fxEnabled) {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+
+          if (mouse.x !== null && mouse.y !== null) {
+            const dx = p.x - mouse.x;
+            const dy = p.y - mouse.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 120 && dist > 0) {
+              p.x += (dx / dist) * 0.65;
+              p.y += (dy / dist) * 0.65;
+            }
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.gold ? 'rgba(202, 138, 4, 0.55)' : 'rgba(126, 34, 206, 0.55)';
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j];
+            const dist = Math.hypot(p.x - q.x, p.y - q.y);
+            if (dist < 130) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(88, 28, 135, ${(1 - dist / 130) * 0.25})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // Boot
+    render();
+    animate();
+  </script>
+</body>
+</html>
