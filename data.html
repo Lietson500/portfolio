@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://tbaria.com/projects/persist.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GuestLog // Los Santos Notes</title>
+    <style>
+        /* ==========================================================================
+           1. THEME VARIABLES & RESET
+           GTA 5 / Los Santos HUD Aesthetic (No external libraries)
+           ========================================================================== */
+        :root {
+            --bg-asphalt: #0b0c0e;
+            --surface-dark: #141619;
+            --surface-card: #191c20;
+            --gta-green: #56a858;
+            --gta-green-bright: #74d677;
+            --gta-gold: #f5b942;
+            --gta-orange: #e67e22;
+            --gta-blue: #4aa3df;
+            --text-white: #f4f4f6;
+            --text-silver: #a8aeb8;
+            --text-dim: #626873;
+            --border-hud: rgba(255, 255, 255, 0.14);
+            --border-highlight: rgba(116, 214, 119, 0.45);
+            --accent-danger: #ef4444;
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-display: Impact, 'Arial Narrow Bold', 'Segoe UI', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-asphalt);
+            color: var(--text-white);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 80% 0%, rgba(86, 168, 88, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 15% 10%, rgba(245, 185, 66, 0.08) 0%, transparent 40%),
+                linear-gradient(180deg, #121417 0%, var(--bg-asphalt) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        /* ==========================================================================
+           2. GTA 5 HUD HEADER (Wanted Stars, Cash, RP)
+           ========================================================================== */
+        .app-header {
+            width: 100%;
+            max-width: 1050px;
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1.75rem 1.5rem;
+            border: 2px solid var(--border-hud);
+            border-radius: 6px;
+            background: rgba(20, 22, 25, 0.92);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+            position: relative;
+        }
+
+        /* Top-Right Classic GTA Wanted Stars & Cash Display */
+        .gta-hud-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: #0b0c0e;
+            background: var(--gta-gold);
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 3px;
+        }
+
+        .hud-stats-right {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        .wanted-stars {
+            display: flex;
+            gap: 3px;
+            font-size: 1.15rem;
+            letter-spacing: 2px;
+            user-select: none;
+        }
+
+        .star {
+            color: rgba(255, 255, 255, 0.2);
+            transition: color 0.2s ease, text-shadow 0.2s ease;
+        }
+
+        .star.active {
+            color: #ffffff;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.8), 0 0 14px var(--gta-blue);
+            animation: wantedPulse 1.1s infinite alternate;
+        }
+
+        .cash-display {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            letter-spacing: 1px;
+            color: var(--gta-green-bright);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2.1rem, 4.5vw, 3rem);
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-white);
+            text-shadow: 2px 3px 0px #000000;
+            margin-bottom: 0.35rem;
+        }
+
+        .subtitle {
+            color: var(--text-silver);
+            font-size: 0.95rem;
+            margin-bottom: 1.25rem;
+        }
+
+        /* GTA Online Rank & RP Bar */
+        .xp-widget {
+            max-width: 440px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid var(--border-hud);
+            border-radius: 4px;
+            padding: 0.65rem 1rem;
+        }
+
+        .xp-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--gta-blue);
+            margin-bottom: 0.4rem;
+        }
+
+        .xp-rank {
+            color: var(--text-silver);
+        }
+
+        .xp-track {
+            width: 100%;
+            height: 8px;
+            background: #090a0c;
+            border-radius: 2px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .xp-fill {
+            height: 100%;
+            width: 30%;
+            background: linear-gradient(90deg, #2d7bb3 0%, var(--gta-blue) 100%);
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 0 10px rgba(74, 163, 223, 0.5);
+        }
+
+        /* Google Sheets Sync Bar */
+        .sync-bar {
+            width: 100%;
+            max-width: 720px;
+            margin-bottom: 1.25rem;
+            background: var(--surface-dark);
+            border: 1px solid var(--border-hud);
+            border-radius: 6px;
+            padding: 0.85rem 1.1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .sync-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--gta-green-bright);
+            white-space: nowrap;
+        }
+
+        .sync-input {
+            flex: 1;
+            min-width: 200px;
+            background: #0b0c0e;
+            border: 1px solid var(--border-hud);
+            border-radius: 4px;
+            padding: 0.45rem 0.75rem;
+            color: var(--text-white);
+            font-size: 0.82rem;
+            font-family: var(--font-sans);
+        }
+
+        .sync-input:focus {
+            outline: none;
+            border-color: var(--gta-gold);
+        }
+
+        .btn-sync {
+            background: #1f242b;
+            color: var(--text-white);
+            border: 1px solid var(--border-hud);
+            border-radius: 4px;
+            padding: 0.45rem 0.85rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-sync:hover {
+            border-color: var(--gta-gold);
+            color: var(--gta-gold);
+        }
+
+        .sync-status {
+            width: 100%;
+            font-size: 0.75rem;
+            color: var(--text-silver);
+        }
+
+        /* User Auth Bar (Sign Up / Log In / Log Out) */
+        .auth-bar {
+            width: 100%;
+            max-width: 720px;
+            margin-bottom: 1.25rem;
+            background: var(--surface-dark);
+            border: 1px solid var(--border-hud);
+            border-radius: 6px;
+            padding: 0.85rem 1.1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.65rem;
+        }
+
+        .auth-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        .auth-input {
+            background: #0b0c0e;
+            border: 1px solid var(--border-hud);
+            border-radius: 4px;
+            padding: 0.45rem 0.7rem;
+            color: var(--text-white);
+            font-size: 0.82rem;
+            font-family: var(--font-sans);
+        }
+
+        .auth-input.username {
+            min-width: 130px;
+            flex: 1;
+        }
+
+        .auth-input.pin {
+            width: 90px;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .auth-input:focus {
+            outline: none;
+            border-color: var(--gta-gold);
+        }
+
+        .auth-user-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--gta-gold);
+        }
+
+        .auth-status {
+            width: 100%;
+            font-size: 0.75rem;
+            color: var(--text-silver);
+        }
+
+        /* ==========================================================================
+           3. NOTE INPUT AREA
+           ========================================================================== */
+        .composer-container {
+            width: 100%;
+            max-width: 720px;
+            margin-bottom: 2.5rem;
+            background: var(--surface-dark);
+            border: 2px solid var(--border-hud);
+            border-radius: 6px;
+            padding: 1.25rem;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        /* Tag Selector & Quick Emojis */
+        .toolbar-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+
+        .tag-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .tag-pill {
+            background: #0d0f12;
+            color: var(--text-silver);
+            border: 1px solid var(--border-hud);
+            border-radius: 4px;
+            padding: 5px 11px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .tag-pill:hover {
+            border-color: var(--gta-gold);
+            color: var(--text-white);
+        }
+
+        .tag-pill.active {
+            background: var(--gta-gold);
+            color: #0b0c0e;
+            border-color: var(--gta-gold);
+            font-weight: 800;
+        }
+
+        .emoji-bar {
+            display: flex;
+            gap: 0.3rem;
+        }
+
+        .emoji-btn {
+            background: #0d0f12;
+            border: 1px solid var(--border-hud);
+            border-radius: 4px;
+            padding: 3px 7px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.15s ease;
+        }
+
+        .emoji-btn:hover {
+            transform: scale(1.15);
+            border-color: var(--gta-green-bright);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 95px;
+            background: #0b0c0e;
+            border: 1px solid var(--border-hud);
+            border-radius: 4px;
+            padding: 0.9rem;
+            color: var(--text-white);
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            line-height: 1.5;
+            resize: vertical;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--gta-green-bright);
+            box-shadow: 0 0 0 2px rgba(116, 214, 119, 0.18);
+        }
+
+        textarea::placeholder {
+            color: var(--text-dim);
+        }
+
+        .composer-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .hint-text {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        .btn-add {
+            background: linear-gradient(180deg, var(--gta-green-bright) 0%, var(--gta-green) 100%);
+            color: #091209;
+            border: 1px solid #9ef0a0;
+            border-radius: 4px;
+            padding: 0.65rem 1.6rem;
+            font-family: var(--font-sans);
+            font-size: 0.92rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(86, 168, 88, 0.25);
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-add:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(86, 168, 88, 0.38);
+        }
+
+        .btn-add:active {
+            transform: translateY(1px);
+        }
+
+        .feedback-msg {
+            font-size: 0.85rem;
+            color: var(--accent-danger);
+            display: none;
+        }
+
+        /* ==========================================================================
+           4. NOTES GRID & GTA CARDS
+           ========================================================================== */
+        .grid-header {
+            width: 100%;
+            max-width: 1050px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.1rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px solid var(--border-hud);
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-silver);
+            letter-spacing: 0.5px;
+        }
+
+        .notes-grid {
+            width: 100%;
+            max-width: 1050px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .note-card {
+            background: var(--surface-card);
+            border: 1px solid var(--border-hud);
+            border-left: 4px solid var(--gta-green);
+            border-radius: 5px;
+            padding: 1.25rem;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 165px;
+            animation: cardAppear 0.28s ease-out;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .note-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+        }
+
+        .note-card.pinned {
+            border-color: var(--gta-gold);
+            border-left: 4px solid var(--gta-gold);
+            background: linear-gradient(160deg, #23211b 0%, #191c20 100%);
+            box-shadow: 0 8px 25px rgba(245, 185, 66, 0.14);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.78rem;
+            padding-bottom: 0.6rem;
+            margin-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .card-meta-left {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        .note-id {
+            color: var(--text-silver);
+            font-weight: 700;
+        }
+
+        .card-tag {
+            background: rgba(245, 185, 66, 0.12);
+            border: 1px solid rgba(245, 185, 66, 0.35);
+            color: var(--gta-gold);
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .card-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .btn-pin,
+        .btn-delete {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text-silver);
+            border-radius: 4px;
+            padding: 3px 8px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-pin:hover,
+        .btn-pin.active {
+            border-color: var(--gta-gold);
+            color: #0b0c0e;
+            background: var(--gta-gold);
+            font-weight: 700;
+        }
+
+        .btn-delete:hover {
+            border-color: var(--accent-danger);
+            color: var(--accent-danger);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .card-body {
+            font-size: 0.96rem;
+            line-height: 1.55;
+            color: var(--text-white);
+            white-space: pre-wrap;
+            word-break: break-word;
+            flex-grow: 1;
+        }
+
+        .card-footer {
+            margin-top: 1rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+        }
+
+        .btn-gg {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-silver);
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-gg:hover {
+            border-color: var(--gta-green-bright);
+            color: var(--gta-green-bright);
+            transform: scale(1.06);
+        }
+
+        /* GTA "MISSION PASSED" Style Banner Toast */
+        .xp-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: rgba(11, 12, 14, 0.96);
+            border: 2px solid var(--gta-gold);
+            color: var(--gta-gold);
+            font-family: var(--font-display);
+            letter-spacing: 1px;
+            font-size: 1.05rem;
+            padding: 0.65rem 1.25rem;
+            border-radius: 4px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 50;
+            text-transform: uppercase;
+        }
+
+        .xp-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes wantedPulse {
+            0% { opacity: 0.65; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Header -->
+    <header class="app-header">
+        <div class="gta-hud-top">
+            <span class="badge">★ Los Santos Heist Log</span>
+            <div class="hud-stats-right">
+                <div class="wanted-stars" id="wantedStars" title="Wanted Level increases with active notes">
+                    <span class="star active">★</span>
+                    <span class="star active">★</span>
+                    <span class="star active">★</span>
+                    <span class="star">★</span>
+                    <span class="star">★</span>
+                </div>
+                <div class="cash-display" id="cashDisplay">$1,500</div>
+            </div>
+        </div>
+
+        <h1>Welcome to GuestLog</h1>
+        <p class="subtitle">Plan your heists, stash locations, and Los Santos crew strats.</p>
+
+        <!-- GTA Online Rank & RP Progress Bar -->
+        <div class="xp-widget" aria-label="Gamer RP Progress">
+            <div class="xp-header">
+                <span id="levelLabel">RANK 1 • Street Hustler</span>
+                <span id="xpLabel" class="xp-rank">30 / 100 RP</span>
+            </div>
+            <div class="xp-track">
+                <div id="xpFill" class="xp-fill"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- User Account Bar (Sign Up / Log In / Log Out with localStorage) -->
+    <section class="auth-bar" aria-label="User Account">
+        <div id="loggedOutControls" class="auth-group">
+            <span class="sync-label">👤 Crew ID:</span>
+            <input type="text" id="authUsername" class="auth-input username" placeholder="Username" maxlength="20" aria-label="Username" />
+            <input type="password" id="authPin" class="auth-input pin" placeholder="4-digit PIN" maxlength="4" inputmode="numeric" aria-label="4-digit PIN" />
+            <button type="button" id="signUpBtn" class="btn-sync">Sign Up</button>
+            <button type="button" id="logInBtn" class="btn-sync">Log In</button>
+        </div>
+        <div id="loggedInControls" class="auth-group" style="display: none; justify-content: space-between;">
+            <span id="activeUserDisplay" class="auth-user-label">Signed in as: Guest</span>
+            <button type="button" id="logOutBtn" class="btn-sync">Log Out</button>
+        </div>
+        <div id="authStatus" class="auth-status">Sign up or log in with a username & 4-digit PIN to save your own notes in this browser.</div>
+    </section>
+
+    <!-- Google Sheets Connection Bar -->
+    <section class="sync-bar" aria-label="Google Sheets Save Settings">
+        <span class="sync-label">📊 Sheet Save URL:</span>
+        <input 
+            type="url" 
+            id="sheetUrlInput" 
+            class="sync-input" 
+            placeholder="Paste your Google Apps Script Web App URL here..."
+            aria-label="Google Apps Script Web App URL"
+        />
+        <button type="button" id="loadSheetBtn" class="btn-sync">Load</button>
+        <button type="button" id="saveSheetBtn" class="btn-sync">Save Now</button>
+        <div id="syncStatus" class="sync-status">Status: Not connected (notes auto-save once URL is pasted)</div>
+    </section>
+
+    <!-- Input Area for Adding Notes -->
+    <section class="composer-container" aria-label="New Note">
+        <div class="input-group">
+            <!-- Category Tags & Quick Gamer Emojis -->
+            <div class="toolbar-row">
+                <div class="tag-selector" id="tagSelector" role="group" aria-label="Note Category">
+                    <button type="button" class="tag-pill active" data-tag="💰 Heist Setup">💰 Heist Setup</button>
+                    <button type="button" class="tag-pill" data-tag="🏎️ Getaway">🏎️ Getaway</button>
+                    <button type="button" class="tag-pill" data-tag="🔫 Crew Gear">🔫 Crew Gear</button>
+                    <button type="button" class="tag-pill" data-tag="🏆 Mission Passed">🏆 Mission Passed</button>
+                </div>
+
+                <div class="emoji-bar" aria-label="Quick Insert Emojis">
+                    <button type="button" class="emoji-btn" data-emoji="💵" title="Insert Cash">💵</button>
+                    <button type="button" class="emoji-btn" data-emoji="🚁" title="Insert Chopper">🚁</button>
+                    <button type="button" class="emoji-btn" data-emoji="⭐" title="Insert Wanted Star">⭐</button>
+                    <button type="button" class="emoji-btn" data-emoji="🔥" title="Insert Fire">🔥</button>
+                </div>
+            </div>
+
+            <textarea 
+                id="noteInput" 
+                placeholder="Write a heist plan, getaway route, or crew reminder..."
+                aria-label="Note text input"
+            ></textarea>
+            <div id="feedbackMsg" class="feedback-msg">Please enter some text before adding a note.</div>
+            <div class="composer-footer">
+                <span class="hint-text">Tip: Press Ctrl + Enter to log (+25 RP & +$500)</span>
+                <button id="addBtn" class="btn-add" type="button">
+                    <span>+ Add Note</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Notes Grid Section -->
+    <div class="grid-header">
+        <span>Active Crew Logs</span>
+        <span id="logCounter">0 Notes</span>
+    </div>
+
+    <main id="notesGrid" class="notes-grid" aria-live="polite">
+        <!-- Note Cards will appear here -->
+    </main>
+
+    <!-- Floating RP Notification -->
+    <div id="xpToast" class="xp-toast" role="status" aria-live="polite">MISSION PASSED! +25 RP</div>
+
+    <script>
+        /**
+         * GuestLog Application Logic — GTA 5 Theme + Google Sheets Sync
+         */
+        (function () {
+            const noteInput = document.getElementById('noteInput');
+            const addBtn = document.getElementById('addBtn');
+            const notesGrid = document.getElementById('notesGrid');
+            const logCounter = document.getElementById('logCounter');
+            const feedbackMsg = document.getElementById('feedbackMsg');
+            const tagSelector = document.getElementById('tagSelector');
+            const emojiButtons = document.querySelectorAll('.emoji-btn');
+
+            // Sheet Sync Elements
+            const sheetUrlInput = document.getElementById('sheetUrlInput');
+            const loadSheetBtn = document.getElementById('loadSheetBtn');
+            const saveSheetBtn = document.getElementById('saveSheetBtn');
+            const syncStatus = document.getElementById('syncStatus');
+
+            // Auth Elements (localStorage)
+            const authUsername = document.getElementById('authUsername');
+            const authPin = document.getElementById('authPin');
+            const signUpBtn = document.getElementById('signUpBtn');
+            const logInBtn = document.getElementById('logInBtn');
+            const logOutBtn = document.getElementById('logOutBtn');
+            const loggedOutControls = document.getElementById('loggedOutControls');
+            const loggedInControls = document.getElementById('loggedInControls');
+            const activeUserDisplay = document.getElementById('activeUserDisplay');
+            const authStatus = document.getElementById('authStatus');
+
+            // GTA HUD Elements
+            const levelLabel = document.getElementById('levelLabel');
+            const xpLabel = document.getElementById('xpLabel');
+            const xpFill = document.getElementById('xpFill');
+            const xpToast = document.getElementById('xpToast');
+            const cashDisplay = document.getElementById('cashDisplay');
+            const wantedStars = document.querySelectorAll('#wantedStars .star');
+
+            let noteSequence = 1;
+            let selectedTag = '💰 Heist Setup';
+            let currentRP = 0;
+            let currentCash = 0;
+            let toastTimer = null;
+            let currentUser = null;
+
+            const USER_KEY_PREFIX = 'guestlog_user_';
+            const NOTES_KEY_PREFIX = 'guestlog_notes_';
+
+            const ranks = [
+                'Street Hustler',
+                'Associate',
+                'Heist Planner',
+                'Underboss',
+                'Kingpin',
+                'Los Santos Legend'
+            ];
+
+            const starterNotes = [
+                {
+                    tag: '🏎️ Getaway',
+                    text: "Getaway Route: Ditch the van under the Vinewood overpass and switch to armored Kurumas near the LS River tunnel."
+                },
+                {
+                    tag: '🔫 Crew Gear',
+                    text: "Crew Loadout: Heavy utility vests equipped + full snacks and super heavy armor stocked from Ammu-Nation."
+                }
+            ];
+
+            /**
+             * Collects all current note cards on screen into a clean array for the spreadsheet
+             */
+            function serializeNotes() {
+                return Array.from(notesGrid.children).map(card => ({
+                    id: card.dataset.id,
+                    tag: card.dataset.tag,
+                    text: card.dataset.text,
+                    respect: Number(card.dataset.respect) || 0,
+                    pinned: card.classList.contains('pinned'),
+                    timestamp: card.dataset.timestamp
+                }));
+            }
+
+            /**
+             * Saves the currently logged-in user's notes to their own localStorage key
+             */
+            function saveUserNotes() {
+                if (!currentUser) return;
+                const payload = {
+                    notes: serializeNotes(),
+                    rp: currentRP,
+                    cash: currentCash
+                };
+                localStorage.setItem(NOTES_KEY_PREFIX + currentUser, JSON.stringify(payload));
+            }
+
+            /**
+             * Loads a user's saved notes from localStorage (or starter notes if empty)
+             */
+            function loadUserNotes(username) {
+                notesGrid.innerHTML = '';
+                noteSequence = 1;
+                currentRP = 0;
+                currentCash = 0;
+
+                const raw = localStorage.getItem(NOTES_KEY_PREFIX + username);
+                if (raw) {
+                    const data = JSON.parse(raw);
+                    const savedNotes = Array.isArray(data.notes) ? data.notes : [];
+                    [...savedNotes].reverse().forEach(n => {
+                        createNoteCard(n.text, n.tag, {
+                            id: n.id,
+                            respect: n.respect,
+                            pinned: n.pinned,
+                            timestamp: n.timestamp,
+                            skipSync: true
+                        });
+                    });
+                    gainRewards(data.rp || 0, data.cash || 0, null);
+                } else {
+                    starterNotes.forEach(note => createNoteCard(note.text, note.tag, { skipSync: true }));
+                    gainRewards(30, 1500, null);
+                    saveUserNotes();
+                }
+                updateCounter();
+            }
+
+            function setAuthMessage(msg, color = '#a8aeb8') {
+                authStatus.textContent = msg;
+                authStatus.style.color = color;
+            }
+
+            function updateAuthUI() {
+                if (currentUser) {
+                    loggedOutControls.style.display = 'none';
+                    loggedInControls.style.display = 'flex';
+                    activeUserDisplay.textContent = `👤 Signed in as: ${currentUser}`;
+                } else {
+                    loggedOutControls.style.display = 'flex';
+                    loggedInControls.style.display = 'none';
+                    authUsername.value = '';
+                    authPin.value = '';
+                }
+            }
+
+            function handleSignUp() {
+                const username = authUsername.value.trim().toLowerCase();
+                const pin = authPin.value.trim();
+
+                if (!username) {
+                    setAuthMessage('⚠️ Enter a username to sign up.', '#ef4444');
+                    return;
+                }
+                if (!/^\d{4}$/.test(pin)) {
+                    setAuthMessage('⚠️ PIN must be exactly 4 digits.', '#ef4444');
+                    return;
+                }
+                if (localStorage.getItem(USER_KEY_PREFIX + username)) {
+                    setAuthMessage('⚠️ Username already exists. Try logging in!', '#ef4444');
+                    return;
+                }
+
+                localStorage.setItem(USER_KEY_PREFIX + username, JSON.stringify({ username, pin }));
+                currentUser = username;
+                updateAuthUI();
+                loadUserNotes(currentUser);
+                setAuthMessage(`✅ Account created! Your notes auto-save under "${currentUser}".`, '#74d677');
+            }
+
+            function handleLogIn() {
+                const username = authUsername.value.trim().toLowerCase();
+                const pin = authPin.value.trim();
+
+                if (!username || !/^\d{4}$/.test(pin)) {
+                    setAuthMessage('⚠️ Enter your username and 4-digit PIN.', '#ef4444');
+                    return;
+                }
+
+                const rawUser = localStorage.getItem(USER_KEY_PREFIX + username);
+                if (!rawUser) {
+                    setAuthMessage('⚠️ User not found. Click Sign Up first!', '#ef4444');
+                    return;
+                }
+
+                const userData = JSON.parse(rawUser);
+                if (userData.pin !== pin) {
+                    setAuthMessage('❌ Incorrect 4-digit PIN.', '#ef4444');
+                    return;
+                }
+
+                currentUser = username;
+                updateAuthUI();
+                loadUserNotes(currentUser);
+                setAuthMessage(`✅ Welcome back, ${currentUser}! Loaded your saved notes.`, '#74d677');
+            }
+
+            function handleLogOut() {
+                currentUser = null;
+                updateAuthUI();
+                notesGrid.innerHTML = '';
+                noteSequence = 1;
+                currentRP = 0;
+                currentCash = 0;
+                starterNotes.forEach(note => createNoteCard(note.text, note.tag, { skipSync: true }));
+                gainRewards(30, 1500, null);
+                updateCounter();
+                setAuthMessage('Logged out. Sign in with another crew account to view saved notes.', '#a8aeb8');
+            }
+
+            /**
+             * Saves current notes to the user's Google Sheet Web App URL
+             */
+            async function syncToGoogleSheet(manual = false) {
+                const url = sheetUrlInput.value.trim();
+                if (!url) {
+                    if (manual) {
+                        syncStatus.textContent = '⚠️ Paste your Google Apps Script Web App URL first!';
+                        syncStatus.style.color = '#ef4444';
+                    }
+                    return;
+                }
+
+                syncStatus.textContent = '⏳ Saving notes to Google Sheet...';
+                syncStatus.style.color = '#f5b942';
+
+                try {
+                    // Use text/plain to avoid CORS preflight issues with Google Apps Script
+                    await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ notes: serializeNotes() })
+                    });
+                    syncStatus.textContent = `✅ Saved to Google Sheet at ${getTimestamp()}`;
+                    syncStatus.style.color = '#74d677';
+                } catch (err) {
+                    syncStatus.textContent = '❌ Save failed — double-check your Web App URL and deployment access ("Anyone").';
+                    syncStatus.style.color = '#ef4444';
+                }
+            }
+
+            /**
+             * Loads saved notes from the user's Google Sheet Web App URL
+             */
+            async function loadFromGoogleSheet() {
+                const url = sheetUrlInput.value.trim();
+                if (!url) {
+                    syncStatus.textContent = '⚠️ Paste your Google Apps Script Web App URL first!';
+                    syncStatus.style.color = '#ef4444';
+                    return;
+                }
+
+                syncStatus.textContent = '⏳ Loading notes from Google Sheet...';
+                syncStatus.style.color = '#f5b942';
+
+                try {
+                    const response = await fetch(url);
+                    const data = await response.json();
+
+                    if (data.status === 'success' && Array.isArray(data.notes)) {
+                        notesGrid.innerHTML = '';
+                        noteSequence = 1;
+
+                        // Render in reverse so top sheet rows stay at the top
+                        [...data.notes].reverse().forEach(n => {
+                            createNoteCard(n.text, n.tag, {
+                                id: n.id,
+                                respect: n.respect,
+                                pinned: n.pinned,
+                                timestamp: n.timestamp,
+                                skipSync: true
+                            });
+                        });
+
+                        updateCounter();
+                        syncStatus.textContent = `✅ Loaded ${data.notes.length} note(s) from Google Sheet!`;
+                        syncStatus.style.color = '#74d677';
+                    }
+                } catch (err) {
+                    syncStatus.textContent = '❌ Load failed — verify your Web App URL is deployed as "Anyone".';
+                    syncStatus.style.color = '#ef4444';
+                }
+            }
+
+            /**
+             * Awards RP & GTA Cash, updating the top HUD
+             */
+            function gainRewards(rpAmount, cashAmount, reasonText) {
+                const prevRank = Math.floor(currentRP / 100) + 1;
+                currentRP += rpAmount;
+                currentCash += cashAmount;
+
+                const newRank = Math.floor(currentRP / 100) + 1;
+                const progress = currentRP % 100;
+                const rankTitle = ranks[Math.min(newRank - 1, ranks.length - 1)];
+
+                levelLabel.textContent = `RANK ${newRank} • ${rankTitle}`;
+                xpLabel.textContent = `${progress} / 100 RP`;
+                xpFill.style.width = `${progress}%`;
+                cashDisplay.textContent = `$${currentCash.toLocaleString()}`;
+
+                if (reasonText) {
+                    xpToast.textContent = newRank > prevRank
+                        ? `★ RANK UP! RANK ${newRank} (${rankTitle})`
+                        : reasonText;
+                    xpToast.classList.add('show');
+                    clearTimeout(toastTimer);
+                    toastTimer = setTimeout(() => {
+                        xpToast.classList.remove('show');
+                    }, 2400);
+                }
+            }
+
+            /**
+             * Formats current time as HH:MM AM/PM
+             */
+            function getTimestamp() {
+                return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+
+            /**
+             * Updates the active note counter and Wanted Level stars (1 to 5 stars)
+             */
+            function updateCounter() {
+                const count = notesGrid.children.length;
+                logCounter.textContent = count === 1 ? '1 Note' : `${count} Notes`;
+
+                const activeStars = Math.min(5, count);
+                wantedStars.forEach((star, idx) => {
+                    star.classList.toggle('active', idx < activeStars);
+                });
+            }
+
+            /**
+             * Creates and appends a GTA-styled note card to the grid
+             */
+            function createNoteCard(text, tag, options = {}) {
+                const currentNum = options.id || noteSequence++;
+                if (typeof currentNum === 'number' && currentNum >= noteSequence) {
+                    noteSequence = currentNum + 1;
+                }
+                let respectCount = options.respect || 0;
+                const timestamp = options.timestamp || getTimestamp();
+
+                const card = document.createElement('article');
+                card.className = 'note-card';
+                if (options.pinned) card.classList.add('pinned');
+
+                card.dataset.id = currentNum;
+                card.dataset.tag = tag;
+                card.dataset.text = text;
+                card.dataset.respect = respectCount;
+                card.dataset.timestamp = timestamp;
+
+                const header = document.createElement('div');
+                header.className = 'card-header';
+
+                const metaLeft = document.createElement('div');
+                metaLeft.className = 'card-meta-left';
+
+                const idLabel = document.createElement('span');
+                idLabel.className = 'note-id';
+                idLabel.textContent = `LOG #${currentNum}`;
+
+                const tagBadge = document.createElement('span');
+                tagBadge.className = 'card-tag';
+                tagBadge.textContent = tag;
+
+                metaLeft.appendChild(idLabel);
+                metaLeft.appendChild(tagBadge);
+
+                const actions = document.createElement('div');
+                actions.className = 'card-actions';
+
+                const pinBtn = document.createElement('button');
+                pinBtn.className = 'btn-pin' + (options.pinned ? ' active' : '');
+                pinBtn.type = 'button';
+                pinBtn.textContent = options.pinned ? '📌 Pinned' : '📌 Pin';
+                pinBtn.title = 'Pin heist note to top';
+                pinBtn.addEventListener('click', () => {
+                    const isPinned = card.classList.toggle('pinned');
+                    pinBtn.classList.toggle('active', isPinned);
+                    pinBtn.textContent = isPinned ? '📌 Pinned' : '📌 Pin';
+                    if (isPinned) {
+                        notesGrid.prepend(card);
+                    }
+                    saveUserNotes();
+                    syncToGoogleSheet();
+                });
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'btn-delete';
+                deleteBtn.type = 'button';
+                deleteBtn.textContent = '✕';
+                deleteBtn.title = 'Delete note';
+                deleteBtn.setAttribute('aria-label', `Delete Note ${currentNum}`);
+                deleteBtn.addEventListener('click', () => {
+                    card.remove();
+                    updateCounter();
+                    saveUserNotes();
+                    syncToGoogleSheet();
+                });
+
+                actions.appendChild(pinBtn);
+                actions.appendChild(deleteBtn);
+
+                header.appendChild(metaLeft);
+                header.appendChild(actions);
+
+                const body = document.createElement('div');
+                body.className = 'card-body';
+                body.textContent = text;
+
+                const footer = document.createElement('div');
+                footer.className = 'card-footer';
+
+                const respectBtn = document.createElement('button');
+                respectBtn.className = 'btn-gg';
+                respectBtn.type = 'button';
+                respectBtn.textContent = `💵 Respect + (${respectCount})`;
+                respectBtn.addEventListener('click', () => {
+                    respectCount++;
+                    card.dataset.respect = respectCount;
+                    respectBtn.textContent = `💵 Respect + (${respectCount})`;
+                    gainRewards(5, 100, '+5 RP • +$100 RESPECT');
+                    saveUserNotes();
+                    syncToGoogleSheet();
+                });
+
+                const timeSpan = document.createElement('span');
+                timeSpan.textContent = timestamp;
+
+                footer.appendChild(respectBtn);
+                footer.appendChild(timeSpan);
+
+                card.appendChild(header);
+                card.appendChild(body);
+                card.appendChild(footer);
+
+                const firstUnpinned = Array.from(notesGrid.children).find(
+                    el => !el.classList.contains('pinned')
+                );
+                if (firstUnpinned && !options.pinned) {
+                    notesGrid.insertBefore(card, firstUnpinned);
+                } else {
+                    notesGrid.prepend(card);
+                }
+
+                updateCounter();
+                if (!options.skipSync) {
+                    saveUserNotes();
+                    syncToGoogleSheet();
+                }
+            }
+
+            /**
+             * Handles adding a new note from the input box
+             */
+            function handleAddNote() {
+                const rawText = noteInput.value.trim();
+
+                if (!rawText) {
+                    feedbackMsg.style.display = 'block';
+                    noteInput.focus();
+                    return;
+                }
+
+                feedbackMsg.style.display = 'none';
+                createNoteCard(rawText, selectedTag);
+                gainRewards(25, 500, 'MISSION PASSED! +25 RP & +$500');
+                noteInput.value = '';
+                noteInput.focus();
+            }
+
+            tagSelector.addEventListener('click', (e) => {
+                const pill = e.target.closest('.tag-pill');
+                if (!pill) return;
+                document.querySelectorAll('.tag-pill').forEach(btn => btn.classList.remove('active'));
+                pill.classList.add('active');
+                selectedTag = pill.dataset.tag;
+            });
+
+            emojiButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const emoji = btn.dataset.emoji;
+                    const start = noteInput.selectionStart;
+                    const end = noteInput.selectionEnd;
+                    const text = noteInput.value;
+                    noteInput.value = text.substring(0, start) + emoji + text.substring(end);
+                    noteInput.focus();
+                    noteInput.selectionStart = noteInput.selectionEnd = start + emoji.length;
+                });
+            });
+
+            addBtn.addEventListener('click', handleAddNote);
+            signUpBtn.addEventListener('click', handleSignUp);
+            logInBtn.addEventListener('click', handleLogIn);
+            logOutBtn.addEventListener('click', handleLogOut);
+            saveSheetBtn.addEventListener('click', () => syncToGoogleSheet(true));
+            loadSheetBtn.addEventListener('click', loadFromGoogleSheet);
+
+            noteInput.addEventListener('input', () => {
+                if (feedbackMsg.style.display === 'block') {
+                    feedbackMsg.style.display = 'none';
+                }
+            });
+
+            noteInput.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddNote();
+                }
+            });
+
+            // Initialize starter notes & initial GTA Cash/RP
+            starterNotes.forEach(note => createNoteCard(note.text, note.tag, { skipSync: true }));
+            gainRewards(30, 1500, null);
+        })();
+    </script>
+</body>
+</html>
